@@ -1,0 +1,15 @@
+{
+  "_nota": "OSM no tiene semaforos a menos de 900 m del campus. Estos se han colocado sobre pasos de peatones reales. signals_enabled=false los apaga (ambar intermitente y los coches ceden).",
+  "signals_enabled": true,
+  "cars": 34,
+  "pedestrians": 24,
+  "seed": 7,
+  "signal_groups": [
+    {"name": "molino_entrada_campus", "crossings": [306572702, 1116642203], "vehicle_green": 26, "amber": 3, "all_red": 2, "ped_green": 16, "ped_blink": 5, "offset": 0},
+    {"name": "molino_hospital_oeste", "crossings": [1116641707, 1116642405], "vehicle_green": 26, "amber": 3, "all_red": 2, "ped_green": 16, "ped_blink": 5, "offset": 12},
+    {"name": "molino_hospital_este", "crossings": [1116641766, 1116641957], "vehicle_green": 28, "amber": 3, "all_red": 2, "ped_green": 14, "ped_blink": 5, "offset": 24},
+    {"name": "molino_institutos", "crossings": [306572703, 1116642482], "vehicle_green": 28, "amber": 3, "all_red": 2, "ped_green": 14, "ped_blink": 5, "offset": 34},
+    {"name": "universidad_norte", "crossings": [2568807930, 2568807931], "vehicle_green": 22, "amber": 3, "all_red": 2, "ped_green": 18, "ped_blink": 5, "offset": 8},
+    {"name": "universidad_institutos", "crossings": [1116641740, 1116642439], "vehicle_green": 22, "amber": 3, "all_red": 2, "ped_green": 18, "ped_blink": 5, "offset": 30}
+  ]
+}

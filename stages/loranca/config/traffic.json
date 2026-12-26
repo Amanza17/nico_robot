@@ -1,0 +1,12 @@
+{
+  "_nota": "El cruce de la calle Dolores Ibarruri con la avenida de la Fraternidad es el unico con semaforos de la zona segun OSM. pair_of: calle que se cruza; comparte reloj y tiene verde cuando la otra esta en rojo.",
+  "signals_enabled": true,
+  "cars": 44,
+  "pedestrians": 32,
+  "seed": 7,
+  "focus": [199, -4, 200],
+  "signal_groups": [
+    {"name": "dolores_ibarruri", "crossings": [10931973039, 10931973040], "center": [199.3, -3.6], "vehicle_green": 24, "amber": 3, "all_red": 2, "ped_green": 22, "ped_blink": 5, "offset": 0},
+    {"name": "avenida_fraternidad", "crossings": [10931973041, 10931973042], "center": [199.3, -3.6], "pair_of": "dolores_ibarruri"}
+  ]
+}
