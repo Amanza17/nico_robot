@@ -1,0 +1,9 @@
+{
+  "crosswalk": "https://github.com/mixxung/crosswalk-traffic-light-detection-yolov5",
+  "classes": [
+    "Zebra_Cross",
+    "R_Signal",
+    "G_Signal"
+  ],
+  "validated_spain": false
+}
