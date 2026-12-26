@@ -1,0 +1,1 @@
+{"name": "i", "success": true, "seconds": 17.01, "lateral_rms": 0.013099883434916623, "yaw_rms": 0.015510541527164252, "turn_rms": 0.11830529028461181, "saturated": 0.0, "sign_changes_per_s": 8.87713109935332, "false_cells_max": 0, "false_cells_mean": 0.0}

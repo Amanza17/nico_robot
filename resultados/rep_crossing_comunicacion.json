@@ -1,0 +1,40 @@
+[
+ {
+  "light": false,
+  "retries": 0,
+  "road": 3.915298758415831,
+  "width": 4.7188420666831465,
+  "margin": 1.421707270136133,
+  "waited": 12.769979085998784,
+  "needed": 9.469651206993149,
+  "early": false,
+  "crossing_time": 11.252260380002554,
+  "slowest": 0.6,
+  "ok": true
+ },
+ {
+  "light": true,
+  "retries": 0,
+  "road": 3.803997317017854,
+  "width": 4.728276852581046,
+  "margin": 1.3704675927375503,
+  "waited": 12.919813688997237,
+  "needed": 12.320211970996752,
+  "early": false,
+  "crossing_time": 11.097260176000418,
+  "slowest": 0.6,
+  "ok": true
+ },
+ {
+  "ok": false,
+  "error": "Timeout: supervisor ready. Pose (0.00, 2.37, 0.00) owner=none phase= said=['El sem\u00e1foro est\u00e1 en rojo. Esperamos.', 'Verde para peatones y no detecto coches acerc\u00e1ndose. Pulsa A para cruzar.', 'Cruzamos.', 'Quedan 5 metros.', 'Destino cancelado.', 'Hemos terminado de cruzar.']"
+ },
+ {
+  "ok": false,
+  "error": "Timeout: supervisor ready. Pose (0.00, 0.05, 0.00) owner=none phase= said=['El sem\u00e1foro est\u00e1 en rojo. Esperamos.', 'Verde para peatones y no detecto coches acerc\u00e1ndose. Pulsa A para cruzar.', 'Cruzamos.', 'Quedan 5 metros.', 'Destino cancelado.', 'Hemos terminado de cruzar.']"
+ },
+ {
+  "ok": false,
+  "error": "Timeout: supervisor ready. Pose (0.00, 1.00, 0.00) owner=none phase= said=['El sem\u00e1foro est\u00e1 en rojo. Esperamos.', 'Verde para peatones y no detecto coches acerc\u00e1ndose. Pulsa A para cruzar.', 'Cruzamos.', 'Quedan 5 metros.', 'Destino cancelado.', 'Hemos terminado de cruzar.']"
+ }
+]

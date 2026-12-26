@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 3
+names: ['semaforo pedestre', 'verde pedestre', 'vermelho pedestre']
+
+roboflow:
+  workspace: yris
+  project: semaforo-pedestre
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/yris/semaforo-pedestre/dataset/2

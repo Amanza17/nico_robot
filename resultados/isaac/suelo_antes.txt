@@ -1,0 +1,1 @@
+{"name": "j", "success": true, "seconds": 21.78, "lateral_rms": 0.19146326811674758, "yaw_rms": 0.21738093663782124, "turn_rms": 0.7571440301599414, "saturated": 0.13189448441247004, "sign_changes_per_s": 1.6988062442607896, "false_cells_max": 6686, "false_cells_mean": 2832.175}

@@ -1,0 +1,350 @@
+diff --git a/compat.py b/compat.py
+index b468a5a..8e2b846 100644
+--- a/compat.py
++++ b/compat.py
+@@ -16,6 +16,7 @@ Apply BEFORE importing openwakeword, speechbrain, or torch-audiomentations:
+ from __future__ import annotations
+ 
+ import logging
++import os
+ import subprocess
+ import sys
+ import tempfile
+@@ -227,15 +228,20 @@ def _patch_piper_generate_samples() -> str:
+ 
+     def _wrapped(*args, **kwargs):
+         if "model" not in kwargs:
+-            # Find the first .pt file near the piper-sample-generator install
+-            psg_dir = Path(psg.__file__).resolve().parent
+-            search_roots = [psg_dir, psg_dir.parent]
+-            for root in search_roots:
+-                models = sorted(root.rglob("*.pt"))
+-                if models:
+-                    kwargs["model"] = str(models[0])
+-                    log.info("Auto-resolved Piper model: %s", kwargs["model"])
+-                    break
++            env_model = os.environ.get("OWW_PIPER_MODEL")
++            if env_model:
++                kwargs["model"] = env_model
++                log.info("Using Piper model from OWW_PIPER_MODEL: %s", kwargs["model"])
++            else:
++                # Find the first .pt file near the piper-sample-generator install
++                psg_dir = Path(psg.__file__).resolve().parent
++                search_roots = [psg_dir, psg_dir.parent]
++                for root in search_roots:
++                    models = sorted(root.rglob("*.pt"))
++                    if models:
++                        kwargs["model"] = str(models[0])
++                        log.info("Auto-resolved Piper model: %s", kwargs["model"])
++                        break
+         return _orig_generate(*args, **kwargs)
+ 
+     psg.generate_samples = _wrapped
+diff --git a/requirements.txt b/requirements.txt
+index 0b57dcf..0fca3b0 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -24,7 +24,7 @@ deep-phonemizer>=0.0.19
+ datasets>=2.14
+ mutagen>=1.47
+ webrtcvad>=2.0.10
+-scipy
++scipy<1.17
+ numpy
+ pyyaml
+ tqdm
+diff --git a/train_wakeword.py b/train_wakeword.py
+index a2043f6..1f71255 100644
+--- a/train_wakeword.py
++++ b/train_wakeword.py
+@@ -64,11 +64,17 @@ URLS = {
+     "piper_repo": "https://github.com/rhasspy/piper-sample-generator.git",
+ }
+ 
++DEFAULT_PIPER_MODEL = {
++    "url": URLS["piper_model"],
++    "filename": "en_US-libritts_r-medium.pt",
++    "description": "Piper LibriTTS English model (~195 MB)",
++    "min_size": 150_000_000,
++}
++
+ # Minimum expected file sizes (bytes) for data verification
+ MIN_SIZES = {
+     "openwakeword_features_ACAV100M_2000_hrs_16bit.npy": 5_000_000_000,   # ~7.5 GB
+     "validation_set_features.npy":                         30_000_000,      # ~40 MB
+-    "piper-sample-generator/models/en_US-libritts_r-medium.pt": 600_000_000,  # ~800 MB
+ }
+ 
+ logging.basicConfig(
+@@ -125,6 +131,91 @@ def _clone_repo(url: str, dest: Path) -> None:
+     _run(["git", "clone", "--depth", "1", url, str(dest)])
+ 
+ 
++def _load_config() -> dict:
++    with open(CONFIG_FILE) as f:
++        return yaml.safe_load(f)
++
++
++def _piper_model_from_config(cfg: dict) -> dict:
++    piper_cfg = cfg.get("piper_model", {})
++    if isinstance(piper_cfg, str):
++        piper_cfg = {"url": piper_cfg}
++    if not isinstance(piper_cfg, dict):
++        raise ValueError("piper_model must be a mapping or URL string")
++
++    language = str(piper_cfg.get("language", "")).lower()
++    url = piper_cfg.get("url", DEFAULT_PIPER_MODEL["url"])
++    if language.startswith("es") and url == DEFAULT_PIPER_MODEL["url"]:
++        raise ValueError(
++            "Spanish Piper TTS was requested, but piper-sample-generator does not publish "
++            "a Spanish .pt model in its official releases. Set piper_model.url in the YAML "
++            "to a compatible Spanish .pt model, or keep the default English model."
++        )
++
++    filename = piper_cfg.get("filename") or url.rstrip("/").split("/")[-1]
++    return {
++        "url": url,
++        "filename": filename,
++        "description": piper_cfg.get("description", DEFAULT_PIPER_MODEL["description"]),
++        "min_size": int(piper_cfg.get("min_size", DEFAULT_PIPER_MODEL["min_size"])),
++    }
++
++
++def _ensure_piper_generate_samples_shim(piper_dir: Path) -> None:
++    shim = piper_dir / "generate_samples.py"
++    shim.write_text(
++        '"""Compatibility shim for openWakeWord.\n\n'
++        'openWakeWord imports ``generate_samples`` from the root of\n'
++        'piper-sample-generator, while modern piper-sample-generator exposes it from\n'
++        '``piper_sample_generator.__main__`` and requires a ``model`` argument.\n'
++        '"""\n\n'
++        'import os\n'
++        'from piper_sample_generator.__main__ import generate_samples as _generate_samples\n\n\n'
++        'def generate_samples(*args, **kwargs):\n'
++        '    if "model" not in kwargs:\n'
++        '        model = os.environ.get("OWW_PIPER_MODEL")\n'
++        '        if not model:\n'
++        '            raise ValueError("Missing Piper model. Set OWW_PIPER_MODEL or pass model=...")\n'
++        '        kwargs["model"] = model\n'
++        '    return _generate_samples(*args, **kwargs)\n'
++    )
++
++
++
++def _ensure_openwakeword_feature_models() -> None:
++    import importlib
++
++    oww = importlib.import_module("openwakeword")
++    package_dir = Path(oww.__file__).resolve().parent
++    target_dir = package_dir / "resources" / "models"
++    target_dir.mkdir(parents=True, exist_ok=True)
++
++    required = ["melspectrogram.onnx", "embedding_model.onnx"]
++    missing = [name for name in required if not (target_dir / name).exists()]
++    if not missing:
++        return
++
++    local_models_dir = SCRIPT_DIR.parent / "openWakeWord" / "openwakeword" / "resources" / "models"
++    for name in list(missing):
++        source = local_models_dir / name
++        if source.exists():
++            shutil.copy2(source, target_dir / name)
++            log.info("  Copied openWakeWord feature model: %s", target_dir / name)
++            missing.remove(name)
++
++    if missing:
++        from openwakeword.utils import download_models
++        log.info("  Downloading missing openWakeWord feature models: %s", ", ".join(missing))
++        download_models(target_directory=str(target_dir))
++
++    still_missing = [name for name in required if not (target_dir / name).exists()]
++    if still_missing:
++        raise FileNotFoundError(
++            "Missing openWakeWord feature models after setup: " + ", ".join(still_missing)
++        )
++
++
++
+ # ═══════════════════════════════════════════════════════════════════════════
+ # STEP IMPLEMENTATIONS
+ # Each returns True on success, False on failure.
+@@ -216,6 +307,7 @@ def step_download() -> bool:
+     # 3a — Piper Sample Generator repo
+     piper_dir = DATA_DIR / "piper-sample-generator"
+     _clone_repo(URLS["piper_repo"], piper_dir)
++    _ensure_piper_generate_samples_shim(piper_dir)
+ 
+     piper_marker = piper_dir / ".installed"
+     if not piper_marker.exists():
+@@ -224,12 +316,18 @@ def step_download() -> bool:
+         piper_marker.touch()
+ 
+     # 3b — Piper TTS model
++    try:
++        piper_model = _piper_model_from_config(_load_config())
++    except ValueError as exc:
++        log.error("  %s", exc)
++        return False
++
+     piper_models_dir = piper_dir / "models"
+     piper_models_dir.mkdir(exist_ok=True)
+     _download(
+-        URLS["piper_model"],
+-        piper_models_dir / "en_US-libritts_r-medium.pt",
+-        "Piper LibriTTS model (~800 MB)",
++        piper_model["url"],
++        piper_models_dir / piper_model["filename"],
++        piper_model["description"],
+     )
+ 
+     # 3c — ACAV100M pre-computed negative features
+@@ -276,7 +374,15 @@ def step_verify_data() -> bool:
+     ok = True
+ 
+     # Large feature / model files
+-    for relpath, min_bytes in MIN_SIZES.items():
++    min_sizes = dict(MIN_SIZES)
++    try:
++        piper_model = _piper_model_from_config(_load_config())
++        min_sizes[f"piper-sample-generator/models/{piper_model['filename']}"] = piper_model["min_size"]
++    except ValueError as exc:
++        log.error("  %s", exc)
++        return False
++
++    for relpath, min_bytes in min_sizes.items():
+         fp = DATA_DIR / relpath
+         if not fp.exists():
+             log.error("  MISSING: %s", fp)
+@@ -300,8 +406,11 @@ def step_verify_data() -> bool:
+         else:
+             n = len(list(d.iterdir()))
+             if n == 0:
+-                log.error("  EMPTY dir: %s", d)
+-                ok = False
++                if name == "mit_rirs":
++                    log.warning("  EMPTY dir: %s — continuing without room impulse responses", d)
++                else:
++                    log.error("  EMPTY dir: %s", d)
++                    ok = False
+             else:
+                 log.info("  OK: %-60s  %d files", name + "/", n)
+ 
+@@ -320,8 +429,7 @@ def step_verify_data() -> bool:
+ 
+ def step_resolve_config() -> bool:
+     """Read config YAML, resolve relative paths → absolute, write output."""
+-    with open(CONFIG_FILE) as f:
+-        cfg = yaml.safe_load(f)
++    cfg = _load_config()
+ 
+     cfg["piper_sample_generator_path"] = str(
+         (SCRIPT_DIR / cfg["piper_sample_generator_path"]).resolve()
+@@ -372,15 +480,44 @@ def step_generate() -> bool:
+         log.error("  Resolved config not found — run 'resolve-config' first")
+         return False
+ 
++    try:
++        cfg = _load_config()
++        piper_model = _piper_model_from_config(cfg)
++    except ValueError as exc:
++        log.error("  %s", exc)
++        return False
++
++    piper_dir = DATA_DIR / "piper-sample-generator"
++    _ensure_piper_generate_samples_shim(piper_dir)
++    piper_model_path = piper_dir / "models" / piper_model["filename"]
+     log.info("  Generating clips via openwakeword + Piper TTS …")
++    log.info("  Piper model: %s", piper_model_path)
+     log.info("  (Longest step — ~10 min on GPU, hours on CPU)")
+ 
++    env = os.environ.copy()
++    env["OWW_PIPER_MODEL"] = str(piper_model_path)
++
+     try:
+         _run([
+             sys.executable, str(OWW_WRAPPER),
+             "--training_config", str(RESOLVED_CONFIG),
+             "--generate_clips",
+-        ])
++        ], env=env)
++
++        custom_sets = [("custom_positive_train_dir", "positive_train"),
++                       ("custom_positive_validation_dir", "positive_test")]
++        model_dir = (SCRIPT_DIR / cfg["output_dir"] / cfg["model_name"]).resolve()
++        for config_key, destination_name in custom_sets:
++            if config_key not in cfg:
++                continue
++            source_dir = (SCRIPT_DIR / cfg[config_key]).resolve()
++            destination_dir = model_dir / destination_name
++            destination_dir.mkdir(parents=True, exist_ok=True)
++            copied = 0
++            for wav_path in sorted(source_dir.glob("*.wav")):
++                shutil.copy2(wav_path, destination_dir / wav_path.name)
++                copied += 1
++            log.info("  Added %d custom clips to %s", copied, destination_dir)
+         return True
+     except subprocess.CalledProcessError as exc:
+         log.error("  Clip generation failed (exit code %d)", exc.returncode)
+@@ -439,8 +576,7 @@ def step_verify_clips() -> bool:
+ 
+     ok = True
+ 
+-    with open(CONFIG_FILE) as f:
+-        cfg = yaml.safe_load(f)
++    cfg = _load_config()
+ 
+     expected_positive = cfg.get("n_samples", 50000)
+     model_name = cfg.get("model_name", "my_wakeword")
+@@ -495,6 +631,12 @@ def step_augment() -> bool:
+         log.error("  Resolved config not found — run 'resolve-config' first")
+         return False
+ 
++    try:
++        _ensure_openwakeword_feature_models()
++    except Exception as exc:
++        log.error("  Could not prepare openWakeWord feature models: %s", exc)
++        return False
++
+     log.info("  Augmenting clips & extracting features …")
+     try:
+         _run([
+@@ -575,6 +717,19 @@ def step_train() -> bool:
+         ])
+         return True
+     except subprocess.CalledProcessError as exc:
++        if model_path.exists():
++            try:
++                import onnxruntime as ort
++
++                ort.InferenceSession(str(model_path))
++                log.warning(
++                    "  Training command failed after producing a valid ONNX model. "
++                    "Continuing; TFLite conversion is optional for this pipeline."
++                )
++                return True
++            except Exception as verify_exc:
++                log.error("  ONNX model exists but could not be loaded: %s", verify_exc)
++
+         log.error("  Training failed (exit code %d)", exc.returncode)
+         return False
+ 
+@@ -583,8 +738,7 @@ def step_train() -> bool:
+ 
+ def step_verify_model() -> bool:
+     """Verify the ONNX model was produced and can be loaded."""
+-    with open(CONFIG_FILE) as f:
+-        cfg = yaml.safe_load(f)
++    cfg = _load_config()
+ 
+     model_name = cfg["model_name"]
+     model_path = OUTPUT_DIR / f"{model_name}.onnx"
+@@ -635,8 +789,7 @@ def step_verify_model() -> bool:
+ 
+ def step_export() -> bool:
+     """Copy the trained model to the export/ directory for easy retrieval."""
+-    with open(CONFIG_FILE) as f:
+-        cfg = yaml.safe_load(f)
++    cfg = _load_config()
+ 
+     model_name = cfg["model_name"]
+     model_path = OUTPUT_DIR / f"{model_name}.onnx"

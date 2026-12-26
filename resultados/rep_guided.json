@@ -1,0 +1,102 @@
+[
+ {
+  "passed": true,
+  "time": 16.489881055000296,
+  "obstacles": 3,
+  "clearance": 0.38828731274930683,
+  "speed": 0.4,
+  "seconds": 0.15918647999933455,
+  "metres": 0.03502605719781088,
+  "ok": true
+ },
+ {
+  "passed": true,
+  "time": 15.910312272000738,
+  "obstacles": 3,
+  "clearance": 0.3890819325526619,
+  "speed": 0.4,
+  "seconds": 0.17904319499939447,
+  "metres": 0.0430248351890474,
+  "ok": true
+ },
+ {
+  "passed": true,
+  "time": 16.209721906001505,
+  "obstacles": 2,
+  "clearance": 0.39631480815504905,
+  "speed": 0.4,
+  "seconds": 0.17916867500025546,
+  "metres": 0.0430165590791584,
+  "ok": true
+ },
+ {
+  "passed": true,
+  "time": 15.82976519300064,
+  "obstacles": 2,
+  "clearance": 0.3903742067156929,
+  "speed": 0.4,
+  "seconds": 0.15900539200083585,
+  "metres": 0.03497950925976585,
+  "ok": true
+ },
+ {
+  "passed": true,
+  "time": 15.590341898001498,
+  "obstacles": 3,
+  "clearance": 0.4282338125697056,
+  "speed": 0.4,
+  "seconds": 0.13904555499902926,
+  "metres": 0.026962394318132955,
+  "ok": true
+ },
+ {
+  "passed": true,
+  "time": 15.784009656999842,
+  "obstacles": 2,
+  "clearance": 0.4115810222437899,
+  "speed": 0.4,
+  "seconds": 0.15908583399868803,
+  "metres": 0.03500778990635224,
+  "ok": true
+ },
+ {
+  "passed": true,
+  "time": 16.345165398000972,
+  "obstacles": 2,
+  "clearance": 0.3477146819023902,
+  "speed": 0.4,
+  "seconds": 0.1792505439989327,
+  "metres": 0.042999027883702724,
+  "ok": true
+ },
+ {
+  "passed": true,
+  "time": 15.409893306001322,
+  "obstacles": 1,
+  "clearance": 0.4806142224276134,
+  "speed": 0.4,
+  "seconds": 0.17918283299877658,
+  "metres": 0.04301988666604568,
+  "ok": true
+ },
+ {
+  "passed": true,
+  "time": 19.29031613299958,
+  "obstacles": 3,
+  "clearance": 0.3725928671303338,
+  "speed": 0.4,
+  "seconds": 0.15912609600127325,
+  "metres": 0.03489694950701589,
+  "ok": true
+ },
+ {
+  "passed": true,
+  "time": 15.391728926999349,
+  "obstacles": 2,
+  "clearance": 0.49079002185222775,
+  "speed": 0.4,
+  "seconds": 0.1395218429970555,
+  "metres": 0.02702106377356014,
+  "ok": true
+ }
+]

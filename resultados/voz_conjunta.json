@@ -1,0 +1,3602 @@
+[
+ {
+  "text": "Llévame a la cocina",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "cocina",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "cocina",
+   "in"
+  ],
+  "seconds": 0.5037734779980383,
+  "llm_seconds": 0.26140983699951903
+ },
+ {
+  "text": "Quiero ir al baño",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "baño",
+   "in"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "bano",
+   "in"
+  ],
+  "seconds": 0.5592270769993775,
+  "llm_seconds": 0.26373699600026157
+ },
+ {
+  "text": "Acompáñame al dormitorio por favor",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "dormitorio",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "dormitorio",
+   "in"
+  ],
+  "seconds": 0.5415176259994041,
+  "llm_seconds": 0.276247775000229
+ },
+ {
+  "text": "Vamos al salón",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "salon",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "salon",
+   "in"
+  ],
+  "seconds": 0.5481834409947623,
+  "llm_seconds": 0.26019558000007237
+ },
+ {
+  "text": "Necesito llegar a mi habitación",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "habitacion",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "habitacion",
+   "in"
+  ],
+  "seconds": 0.5113844929946936,
+  "llm_seconds": 0.2573422780005785
+ },
+ {
+  "text": "Guíame hasta el despacho",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "despacho",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "despacho",
+   "in"
+  ],
+  "seconds": 0.5692724870023085,
+  "llm_seconds": 0.27149218799968367
+ },
+ {
+  "text": "Me puedes llevar al comedor",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "comedor",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "comedor",
+   "in"
+  ],
+  "seconds": 0.496307164998143,
+  "llm_seconds": 0.2596126250000452
+ },
+ {
+  "text": "Vamos a la cocina que tengo hambre",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "cocina",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "cocina",
+   "in"
+  ],
+  "seconds": 0.5444295519992011,
+  "llm_seconds": 0.5267881800000396
+ },
+ {
+  "text": "Oye Nico llévame al pasillo",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "pasillo",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "pasillo",
+   "in"
+  ],
+  "seconds": 0.509286909000366,
+  "llm_seconds": 0.5215491810004096
+ },
+ {
+  "text": "Quiero ir al cuarto de baño de dentro de casa",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "baño",
+   "in"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "cuarto de bano de dentro de casa",
+   "in"
+  ],
+  "seconds": 0.6299049270019168,
+  "llm_seconds": 0.5729116499996962
+ },
+ {
+  "text": "Llévame a la farmacia",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "farmacia",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "farmacia",
+   "out"
+  ],
+  "seconds": 0.5076682069993694,
+  "llm_seconds": 0.49298604899922793
+ },
+ {
+  "text": "Quiero ir al supermercado",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "supermercado",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "supermercado",
+   "out"
+  ],
+  "seconds": 0.5746465639967937,
+  "llm_seconds": 0.5366374300001553
+ },
+ {
+  "text": "Acompáñame al parque",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "parque",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "parque",
+   "out"
+  ],
+  "seconds": 0.5389520739990985,
+  "llm_seconds": 0.5349489330001234
+ },
+ {
+  "text": "Vamos a la parada del autobús",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "parada",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "parada del autobus",
+   "out"
+  ],
+  "seconds": 0.6077722199988784,
+  "llm_seconds": 0.5493989489996238
+ },
+ {
+  "text": "Llévame al ayuntamiento de Fuenlabrada",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "ayuntamiento",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "ayuntamiento de fuenlabrada",
+   "out"
+  ],
+  "seconds": 0.7561153810020187,
+  "llm_seconds": 0.6288432109995483
+ },
+ {
+  "text": "Necesito ir a la estación de Loranca",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "loranca",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "estacion de loranca",
+   "out"
+  ],
+  "seconds": 0.6542284550014301,
+  "llm_seconds": 0.5773292960002436
+ },
+ {
+  "text": "Guíame hasta la calle de la Concordia",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "concordia",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "calle de la concordia",
+   "out"
+  ],
+  "seconds": 0.6502765469995211,
+  "llm_seconds": 0.6053824999999051
+ },
+ {
+  "text": "Tengo que ir al hospital",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "hospital",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "hospital",
+   "out"
+  ],
+  "seconds": 0.5050517179988674,
+  "llm_seconds": 0.47973672399984935
+ },
+ {
+  "text": "Me llevas a la panadería de la esquina",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "panaderia",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "panaderia de la esquina",
+   "out"
+  ],
+  "seconds": 0.5680968390006456,
+  "llm_seconds": 0.5954796780006291
+ },
+ {
+  "text": "Quiero ir a la universidad Rey Juan Carlos",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "rey juan carlos",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "universidad rey juan carlos",
+   "out"
+  ],
+  "seconds": 0.6494933630019659,
+  "llm_seconds": 0.5933790910003154
+ },
+ {
+  "text": "Llévame al centro de salud",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "centro de salud",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "centro de salud",
+   "out"
+  ],
+  "seconds": 0.5946789390000049,
+  "llm_seconds": 0.551089695999508
+ },
+ {
+  "text": "Quiero dar un paseo hasta la plaza de España",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "plaza",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "plaza de espana",
+   "out"
+  ],
+  "seconds": 0.6045835619952413,
+  "llm_seconds": 0.5375943510007346
+ },
+ {
+  "text": "Llévame al banco a sacar dinero",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "banco",
+   "out"
+  ],
+  "llm": true,
+  "small": false,
+  "joint": "asks",
+  "question": "¿Quieres que te lleve a este sitio: dinero?",
+  "got": [
+   "guiado",
+   "dinero",
+   "out"
+  ],
+  "seconds": 0.5209771590016317,
+  "llm_seconds": 0.5077893839998069
+ },
+ {
+  "text": "Vamos al bar de Pepe",
+  "group": "_first",
+  "expected": [
+   "guiado",
+   "pepe",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "bar de pepe",
+   "out"
+  ],
+  "seconds": 0.5939799350016983,
+  "llm_seconds": 0.5526265959997545
+ },
+ {
+  "text": "Busca una silla",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "silla",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "silla",
+   "in"
+  ],
+  "seconds": 0.5270889809980872,
+  "llm_seconds": 0.5085926949996065
+ },
+ {
+  "text": "Dónde está la puerta",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "puerta",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "puerta",
+   "in"
+  ],
+  "seconds": 0.5305392590016709,
+  "llm_seconds": 0.4943703030003235
+ },
+ {
+  "text": "Encuentra mi mochila",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "mochila",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "mochila",
+   "in"
+  ],
+  "seconds": 0.5665963819992612,
+  "llm_seconds": 0.5223459250000815
+ },
+ {
+  "text": "No encuentro mi móvil",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "movil",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "movil",
+   "in"
+  ],
+  "seconds": 0.5755395799933467,
+  "llm_seconds": 0.5378261550004027
+ },
+ {
+  "text": "Búscame un banco para sentarme",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "banco",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "banco para sentarme",
+   "in"
+  ],
+  "seconds": 0.5311127090026275,
+  "llm_seconds": 0.5050737299998218
+ },
+ {
+  "text": "Ayúdame a encontrar el sofá",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "sofa",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "sofa",
+   "in"
+  ],
+  "seconds": 0.5594919189970824,
+  "llm_seconds": 0.5393682210005863
+ },
+ {
+  "text": "Hay alguna botella por aquí",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "botella",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "botella",
+   "unknown"
+  ],
+  "seconds": 0.620412183998269,
+  "llm_seconds": 0.5525604320000639
+ },
+ {
+  "text": "He perdido el paraguas ayúdame a buscarlo",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "paraguas",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "paraguas",
+   "in"
+  ],
+  "seconds": 0.5687069730047369,
+  "llm_seconds": 0.5112784689999899
+ },
+ {
+  "text": "Localiza la nevera",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "nevera",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "nevera",
+   "in"
+  ],
+  "seconds": 0.5477426639990881,
+  "llm_seconds": 0.5237259429995902
+ },
+ {
+  "text": "Busca a una persona que me ayude",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "persona",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "persona",
+   "unknown"
+  ],
+  "seconds": 0.6566280319966609,
+  "llm_seconds": 0.5973653590008325
+ },
+ {
+  "text": "Mira a ver si ves un sitio donde sentarme",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "sit|asiento|sentar",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que busque sitio donde sentarme?",
+  "got": [
+   "busqueda",
+   "sitio donde sentarme",
+   "unknown"
+  ],
+  "seconds": 0.5087406149978051,
+  "llm_seconds": 0.5185609310001382
+ },
+ {
+  "text": "Quiero encontrar la salida",
+  "group": "_first",
+  "expected": [
+   "busqueda",
+   "salida",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "salida",
+   "out"
+  ],
+  "seconds": 0.5339644770065206,
+  "llm_seconds": 0.5251529339993795
+ },
+ {
+  "text": "Qué tengo delante",
+  "group": "_first",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0010387489965069108,
+  "llm_seconds": 0.5367026379999515
+ },
+ {
+  "text": "Describe lo que ves",
+  "group": "_first",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008831180020933971,
+  "llm_seconds": 0.5257351189993642
+ },
+ {
+  "text": "Qué hay a mi alrededor",
+  "group": "_first",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009355889997095801,
+  "llm_seconds": 0.2770050059998539
+ },
+ {
+  "text": "Cuéntame cómo es este sitio",
+  "group": "_first",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009350239997729659,
+  "llm_seconds": 0.27377944700037915
+ },
+ {
+  "text": "Dime qué está pasando ahí delante",
+  "group": "_first",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009246680056094192,
+  "llm_seconds": 0.2745746419996067
+ },
+ {
+  "text": "Explícame qué hay en esta sala",
+  "group": "_first",
+  "expected": [
+   "reconocimiento",
+   "",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008606880001025274,
+  "llm_seconds": 0.24711618299988913
+ },
+ {
+  "text": "Hay mucha gente en la calle",
+  "group": "_first",
+  "expected": [
+   "reconocimiento",
+   "",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009317910007666796,
+  "llm_seconds": 0.24619239700041362
+ },
+ {
+  "text": "Descríbeme el entorno",
+  "group": "_first",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0011479900058475323,
+  "llm_seconds": 0.2830100010005481
+ },
+ {
+  "text": "Hola qué tal estás",
+  "group": "_first",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009136029984802008,
+  "llm_seconds": 0.27368436500000826
+ },
+ {
+  "text": "Cuéntame un chiste",
+  "group": "_first",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009051349989022128,
+  "llm_seconds": 0.27468043899989425
+ },
+ {
+  "text": "Qué hora es",
+  "group": "_first",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009839970007305965,
+  "llm_seconds": 0.29360908399939945
+ },
+ {
+  "text": "Pon música",
+  "group": "_first",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009102029944187962,
+  "llm_seconds": 0.2809745050008132
+ },
+ {
+  "text": "Cuánto es dos más dos",
+  "group": "_first",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009056900016730651,
+  "llm_seconds": 0.27256837299955805
+ },
+ {
+  "text": "Gracias",
+  "group": "_first",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009558120000292547,
+  "llm_seconds": 0.2831417830002465
+ },
+ {
+  "text": "Me gustaría ir a la terraza",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "terraza",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que te lleve a este sitio: terraza?",
+  "got": [
+   "guiado",
+   "terraza",
+   "in"
+  ],
+  "seconds": 0.5830181689962046,
+  "llm_seconds": 0.5197789879994161
+ },
+ {
+  "text": "Llévame a la habitación de los niños",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "habitacion",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "habitacion de los ninos",
+   "in"
+  ],
+  "seconds": 0.6052524670012644,
+  "llm_seconds": 0.5503916420002497
+ },
+ {
+  "text": "Vamos a la entrada de casa",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "entrada",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "entrada de casa",
+   "in"
+  ],
+  "seconds": 0.5244689259998268,
+  "llm_seconds": 0.5211465579996002
+ },
+ {
+  "text": "Podrías guiarme a la lavandería de casa",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "lavanderia",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "lavanderia de casa",
+   "in"
+  ],
+  "seconds": 0.5656670280004619,
+  "llm_seconds": 0.52313735000007
+ },
+ {
+  "text": "Acércame al cuarto de estar",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "cuarto de estar",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "cuarto de estar",
+   "in"
+  ],
+  "seconds": 0.6060172540019266,
+  "llm_seconds": 0.5492212059998565
+ },
+ {
+  "text": "Tengo cita en el dentista llévame",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "dentista",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "dentista",
+   "out"
+  ],
+  "seconds": 0.5439453060025699,
+  "llm_seconds": 0.5066916890000357
+ },
+ {
+  "text": "Vamos a correos",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "correos",
+   "out"
+  ],
+  "llm": true,
+  "small": false,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "correos",
+   "out"
+  ],
+  "seconds": 0.5640859500053921,
+  "llm_seconds": 0.5702925320001668
+ },
+ {
+  "text": "Quiero ir a la frutería",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "fruteria",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "fruteria",
+   "out"
+  ],
+  "seconds": 0.5793285260006087,
+  "llm_seconds": 0.6205124620000788
+ },
+ {
+  "text": "Llévame a la calle Móstoles",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "mostoles",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "calle mostoles",
+   "out"
+  ],
+  "seconds": 0.626190246999613,
+  "llm_seconds": 0.605910754999968
+ },
+ {
+  "text": "Necesito que me guíes hasta el metro",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "metro",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "metro",
+   "out"
+  ],
+  "seconds": 0.5134911400018609,
+  "llm_seconds": 0.5502737050001087
+ },
+ {
+  "text": "Acompáñame a la iglesia de San Esteban",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "san esteban",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "iglesia de san esteban",
+   "out"
+  ],
+  "seconds": 0.7061084399974789,
+  "llm_seconds": 0.5655850160001137
+ },
+ {
+  "text": "Llévame al polideportivo",
+  "group": "_new",
+  "expected": [
+   "guiado",
+   "polideportivo",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "polideportivo",
+   "out"
+  ],
+  "seconds": 0.5972063359949971,
+  "llm_seconds": 0.5527633040001092
+ },
+ {
+  "text": "Busca el microondas",
+  "group": "_new",
+  "expected": [
+   "busqueda",
+   "microondas",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "microondas",
+   "in"
+  ],
+  "seconds": 0.5803750630002469,
+  "llm_seconds": 0.5794212850005351
+ },
+ {
+  "text": "Dónde hay una planta",
+  "group": "_new",
+  "expected": [
+   "busqueda",
+   "planta",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que busque planta?",
+  "got": [
+   "busqueda",
+   "planta",
+   "unknown"
+  ],
+  "seconds": 0.5045630410022568,
+  "llm_seconds": 0.5356840039994495
+ },
+ {
+  "text": "Ayúdame a localizar mi maleta",
+  "group": "_new",
+  "expected": [
+   "busqueda",
+   "maleta",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "maleta",
+   "in"
+  ],
+  "seconds": 0.548730834001617,
+  "llm_seconds": 0.5377290249998623
+ },
+ {
+  "text": "He dejado el portátil en algún sitio búscalo",
+  "group": "_new",
+  "expected": [
+   "busqueda",
+   "portatil",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "portatil",
+   "in"
+  ],
+  "seconds": 0.5715170389958075,
+  "llm_seconds": 0.5239505920008014
+ },
+ {
+  "text": "Necesito encontrar un asiento",
+  "group": "_new",
+  "expected": [
+   "busqueda",
+   "asiento",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "asiento",
+   "in"
+  ],
+  "seconds": 0.5457768429987482,
+  "llm_seconds": 0.5371712229998593
+ },
+ {
+  "text": "Ves alguna bicicleta por ahí",
+  "group": "_new",
+  "expected": [
+   "busqueda",
+   "bici",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que busque bicicleta?",
+  "got": [
+   "busqueda",
+   "bicicleta",
+   "unknown"
+  ],
+  "seconds": 0.507441394001944,
+  "llm_seconds": 0.4952846030000728
+ },
+ {
+  "text": "Encuentra la cama",
+  "group": "_new",
+  "expected": [
+   "busqueda",
+   "cama",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "cama",
+   "in"
+  ],
+  "seconds": 0.5492467950025457,
+  "llm_seconds": 0.5074933169998985
+ },
+ {
+  "text": "Dónde está mi perro",
+  "group": "_new",
+  "expected": [
+   "busqueda",
+   "perro",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "perro",
+   "in"
+  ],
+  "seconds": 0.5367282450024504,
+  "llm_seconds": 0.5225350190003155
+ },
+ {
+  "text": "Busca el lavabo",
+  "group": "_new",
+  "expected": [
+   "busqueda",
+   "lavabo",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "lavabo",
+   "in"
+  ],
+  "seconds": 0.5466664670020691,
+  "llm_seconds": 0.5380084550006359
+ },
+ {
+  "text": "Descríbeme la escena",
+  "group": "_new",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0010190350003540516,
+  "llm_seconds": 0.525824516999819
+ },
+ {
+  "text": "Qué se ve por aquí",
+  "group": "_new",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008851809980114922,
+  "llm_seconds": 0.5382162280002376
+ },
+ {
+  "text": "Dime cómo es la habitación",
+  "group": "_new",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007400009999400936,
+  "llm_seconds": 0.5242013789993507
+ },
+ {
+  "text": "Qué cosas hay cerca de mí",
+  "group": "_new",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007788889997755177,
+  "llm_seconds": 0.5394964030001574
+ },
+ {
+  "text": "Buenas tardes Nico",
+  "group": "_new",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007205559959402308,
+  "llm_seconds": 0.5255398389999755
+ },
+ {
+  "text": "Qué tiempo hará mañana",
+  "group": "_new",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.000864100999024231,
+  "llm_seconds": 0.6036969690003389
+ },
+ {
+  "text": "Cuántos años tienes",
+  "group": "_new",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007265140011440963,
+  "llm_seconds": 0.5111906000001909
+ },
+ {
+  "text": "Muy bien chico",
+  "group": "_new",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008300900008180179,
+  "llm_seconds": 0.5244911859999775
+ },
+ {
+  "text": "Llama a mi hermana",
+  "group": "_new",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0006932420001248829,
+  "llm_seconds": 0.5228083880001577
+ },
+ {
+  "text": "Quiero que me lleves al garaje",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "garaje",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "garaje",
+   "in"
+  ],
+  "seconds": 0.5543969729988021,
+  "llm_seconds": 0.5403689550003037
+ },
+ {
+  "text": "Vámonos al recibidor",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "recibidor",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "recibidor",
+   "in"
+  ],
+  "seconds": 0.5478327029995853,
+  "llm_seconds": 0.5563954039971577
+ },
+ {
+  "text": "Hazme el favor de llevarme a la cocina",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "cocina",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "cocina",
+   "in"
+  ],
+  "seconds": 0.5573662649985636,
+  "llm_seconds": 0.529998941005033
+ },
+ {
+  "text": "Tengo que ir un momento al aseo",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "aseo",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "aseo",
+   "in"
+  ],
+  "seconds": 0.5280898670025636,
+  "llm_seconds": 0.5289840119949076
+ },
+ {
+  "text": "Venga vamos al cuarto de la plancha",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "plancha",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "cuarto de la plancha",
+   "in"
+  ],
+  "seconds": 0.6745794699963881,
+  "llm_seconds": 0.6690924009963055
+ },
+ {
+  "text": "Condúceme al salón",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "salon",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "salon",
+   "in"
+  ],
+  "seconds": 0.5433727330018883,
+  "llm_seconds": 0.5114073059958173
+ },
+ {
+  "text": "Nico quiero acercarme al ambulatorio",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "ambulatorio",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "ambulatorio",
+   "out"
+  ],
+  "seconds": 0.5656957340033841,
+  "llm_seconds": 0.5723991990016657
+ },
+ {
+  "text": "Llévame a comprar el pan a la tahona",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "tahona",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "tahona",
+   "in"
+  ],
+  "seconds": 0.583878609999374,
+  "llm_seconds": 0.544970054004807
+ },
+ {
+  "text": "Vamos dando un paseo hasta el río",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "rio",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "rio",
+   "out"
+  ],
+  "seconds": 0.5365350159991067,
+  "llm_seconds": 0.5378520250014844
+ },
+ {
+  "text": "He quedado en la cafetería Central llévame allí",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "cafeteria",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "cafeteria central",
+   "out"
+  ],
+  "seconds": 0.6138476609994541,
+  "llm_seconds": 0.57089645400265
+ },
+ {
+  "text": "Llévame a la avenida de la Constitución 12",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "constitucion",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "avenida de la constitucion 12",
+   "out"
+  ],
+  "seconds": 0.7756521050032461,
+  "llm_seconds": 0.7504044119996252
+ },
+ {
+  "text": "Me hace falta ir a la oficina de empleo",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "empleo",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "oficina de empleo",
+   "out"
+  ],
+  "seconds": 0.6410080849964288,
+  "llm_seconds": 0.6166436679995968
+ },
+ {
+  "text": "Quiero volver al instituto",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "instituto",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "instituto",
+   "out"
+  ],
+  "seconds": 0.5792301050023525,
+  "llm_seconds": 0.5386351240013028
+ },
+ {
+  "text": "Puedes acompañarme a la óptica",
+  "group": "_blind",
+  "expected": [
+   "guiado",
+   "optica",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "optica",
+   "out"
+  ],
+  "seconds": 0.5742105719982646,
+  "llm_seconds": 0.5525397770034033
+ },
+ {
+  "text": "Dónde habré puesto el bolso",
+  "group": "_blind",
+  "expected": [
+   "busqueda",
+   "bolso",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "bolso",
+   "in"
+  ],
+  "seconds": 0.542113106996112,
+  "llm_seconds": 0.5097702779967221
+ },
+ {
+  "text": "Necesito una silla",
+  "group": "_blind",
+  "expected": [
+   "busqueda",
+   "silla",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "silla",
+   "in"
+  ],
+  "seconds": 0.5487121400001342,
+  "llm_seconds": 0.5287387139978819
+ },
+ {
+  "text": "Se me ha caído la botella ayúdame a encontrarla",
+  "group": "_blind",
+  "expected": [
+   "busqueda",
+   "botella",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "botella",
+   "in"
+  ],
+  "seconds": 0.5447295890044188,
+  "llm_seconds": 0.5143491199996788
+ },
+ {
+  "text": "Mira si hay una papelera cerca",
+  "group": "_blind",
+  "expected": [
+   "busqueda",
+   "papelera",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que busque papelera?",
+  "got": [
+   "busqueda",
+   "papelera",
+   "unknown"
+  ],
+  "seconds": 0.5833004660016741,
+  "llm_seconds": 0.5663276530030998
+ },
+ {
+  "text": "Quiero sentarme busca un banco",
+  "group": "_blind",
+  "expected": [
+   "busqueda",
+   "banco",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "banco",
+   "in"
+  ],
+  "seconds": 0.5449140170021565,
+  "llm_seconds": 0.5131276819956838
+ },
+ {
+  "text": "Ves la puerta",
+  "group": "_blind",
+  "expected": [
+   "busqueda",
+   "puerta",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que busque puerta?",
+  "got": [
+   "busqueda",
+   "puerta",
+   "unknown"
+  ],
+  "seconds": 0.585425008997845,
+  "llm_seconds": 0.5574799499954679
+ },
+ {
+  "text": "Tráeme hasta la mesa",
+  "group": "_blind",
+  "expected": [
+   "busqueda|guiado",
+   "mesa",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "mesa",
+   "in"
+  ],
+  "seconds": 0.544663328997558,
+  "llm_seconds": 0.5195132719964022
+ },
+ {
+  "text": "No sé dónde está el mando",
+  "group": "_blind",
+  "expected": [
+   "busqueda",
+   "mando",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "mando",
+   "in"
+  ],
+  "seconds": 0.5187157260006643,
+  "llm_seconds": 0.49815089899493614
+ },
+ {
+  "text": "Encuéntrame el lavabo",
+  "group": "_blind",
+  "expected": [
+   "busqueda",
+   "lavabo",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "lavabo",
+   "in"
+  ],
+  "seconds": 0.5491837239969755,
+  "llm_seconds": 0.5199778710011742
+ },
+ {
+  "text": "Hay algún coche aparcado aquí",
+  "group": "_blind",
+  "expected": [
+   "busqueda|reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que busque coche?",
+  "got": [
+   "busqueda",
+   "coche",
+   "unknown"
+  ],
+  "seconds": 0.5182091599999694,
+  "llm_seconds": 0.4956262630003039
+ },
+ {
+  "text": "Qué ves ahora mismo",
+  "group": "_blind",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009767950032255612,
+  "llm_seconds": 0.5475682800024515
+ },
+ {
+  "text": "Ponme en situación qué tengo alrededor",
+  "group": "_blind",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008326870010932907,
+  "llm_seconds": 0.5523171809982159
+ },
+ {
+  "text": "Hay algo delante de mí",
+  "group": "_blind",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008846120035741478,
+  "llm_seconds": 0.5482204100044328
+ },
+ {
+  "text": "Dónde estamos",
+  "group": "_blind",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008094419972621836,
+  "llm_seconds": 0.5515949729960994
+ },
+ {
+  "text": "Hazme una descripción del lugar",
+  "group": "_blind",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007059960043989122,
+  "llm_seconds": 0.5472759350013803
+ },
+ {
+  "text": "Hay obstáculos en el camino",
+  "group": "_blind",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007933980014058761,
+  "llm_seconds": 0.5579922050019377
+ },
+ {
+  "text": "Buenas noches",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0006476800044765696,
+  "llm_seconds": 0.5489078410028014
+ },
+ {
+  "text": "Cómo va el partido",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008140399950207211,
+  "llm_seconds": 0.5627415690032649
+ },
+ {
+  "text": "Eres un perro muy listo",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0006948730006115511,
+  "llm_seconds": 0.5452662410025368
+ },
+ {
+  "text": "Sube el volumen",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007517190024373122,
+  "llm_seconds": 0.5727730549988337
+ },
+ {
+  "text": "Quién ganó las elecciones",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0006836820030002855,
+  "llm_seconds": 0.5625600740022492
+ },
+ {
+  "text": "Mándale un mensaje a mi madre",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007344309997279197,
+  "llm_seconds": 0.5704863490027492
+ },
+ {
+  "text": "Pon una alarma a las ocho",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.000694807997206226,
+  "llm_seconds": 0.5495664749978459
+ },
+ {
+  "text": "No quiero ir a ningún sitio",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": false,
+  "joint": "asks",
+  "question": "¿Quieres que te lleve a este sitio: sitio?",
+  "got": [
+   "guiado",
+   "sitio",
+   "in"
+  ],
+  "seconds": 0.5784242970039486,
+  "llm_seconds": 0.5685218819999136
+ },
+ {
+  "text": "Ayer fui al parque con mi hijo",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.00102115300251171,
+  "llm_seconds": 0.5446717719969456
+ },
+ {
+  "text": "Déjalo da igual",
+  "group": "_blind",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009256379998987541,
+  "llm_seconds": 0.5653544360029628
+ },
+ {
+  "text": "Llévame a la cocina que voy a preparar la cena",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "cocina",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "cocina",
+   "in"
+  ],
+  "seconds": 0.5704259819976869,
+  "llm_seconds": 0.5449274410057114
+ },
+ {
+  "text": "Eh quiero ir al al salón",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "salon",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "salon",
+   "in"
+  ],
+  "seconds": 0.5217683099981514,
+  "llm_seconds": 0.5057475190042169
+ },
+ {
+  "text": "Me gustaría tumbarme un rato llévame al dormitorio",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "dormitorio",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "dormitorio",
+   "in"
+  ],
+  "seconds": 0.6005637900016154,
+  "llm_seconds": 0.5604361229998176
+ },
+ {
+  "text": "Vamos al cuarto de baño por favor",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "baño",
+   "in"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "cuarto de bano",
+   "in"
+  ],
+  "seconds": 0.6048319680048735,
+  "llm_seconds": 0.570145482000953
+ },
+ {
+  "text": "Podemos ir al comedor",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "comedor",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "comedor",
+   "in"
+  ],
+  "seconds": 0.5478348230026313,
+  "llm_seconds": 0.5391664400012814
+ },
+ {
+  "text": "Llévame a la habitación de matrimonio",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "matrimonio",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "habitacion de matrimonio",
+   "in"
+  ],
+  "seconds": 0.6547857400000794,
+  "llm_seconds": 0.605564987003163
+ },
+ {
+  "text": "Vamos para la terraza",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "terraza",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que te lleve a este sitio: terraza?",
+  "got": [
+   "guiado",
+   "terraza",
+   "in"
+  ],
+  "seconds": 0.5640880770006333,
+  "llm_seconds": 0.5543028219981352
+ },
+ {
+  "text": "Volvemos al salón",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "salon",
+   "in"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "salon",
+   "in"
+  ],
+  "seconds": 0.5629643599968404,
+  "llm_seconds": 0.5269464970042463
+ },
+ {
+  "text": "Llévame a la calle Real 7",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "real 7",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "calle real 7",
+   "out"
+  ],
+  "seconds": 0.637074764999852,
+  "llm_seconds": 0.6090724059977219
+ },
+ {
+  "text": "Quiero ir a la calle Doctor Fleming número 15",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "doctor fleming",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "calle doctor fleming numero 15",
+   "out"
+  ],
+  "seconds": 0.6896026519971201,
+  "llm_seconds": 0.6492448310018517
+ },
+ {
+  "text": "Vamos al Mercadona de la avenida de España",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "mercadona",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "mercadona de la avenida de espana",
+   "out"
+  ],
+  "seconds": 0.5936146989988629,
+  "llm_seconds": 0.553101893994608
+ },
+ {
+  "text": "Tengo que recoger a mi nieta del colegio llévame",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "colegio",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "nieta del colegio",
+   "in"
+  ],
+  "seconds": 0.5815462190003018,
+  "llm_seconds": 0.5600495389953721
+ },
+ {
+  "text": "Necesito ir al centro de salud",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "centro de salud",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "centro de salud",
+   "out"
+  ],
+  "seconds": 0.6133292560043628,
+  "llm_seconds": 0.5849400619990774
+ },
+ {
+  "text": "Me llevas al parque de la Alhóndiga",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "alhondiga",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "parque de la alhondiga",
+   "out"
+  ],
+  "seconds": 0.7895714440019219,
+  "llm_seconds": 0.7459821500015096
+ },
+ {
+  "text": "Quiero ir a la estación de Fuenlabrada Central",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "fuenlabrada central",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "estacion de fuenlabrada central",
+   "out"
+  ],
+  "seconds": 0.7809746860002633,
+  "llm_seconds": 0.749168746995565
+ },
+ {
+  "text": "Acompáñame a la parada del autobús",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "parada",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "parada del autobus",
+   "out"
+  ],
+  "seconds": 0.6493996689969208,
+  "llm_seconds": 0.6265837859973544
+ },
+ {
+  "text": "Llévame a la panadería de la esquina",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "panaderia",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "panaderia de la esquina",
+   "out"
+  ],
+  "seconds": 0.5995863639982417,
+  "llm_seconds": 0.5607958670007065
+ },
+ {
+  "text": "Vamos a casa de mi hija",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "casa de mi hija",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "casa de mi hija",
+   "out"
+  ],
+  "seconds": 0.6809156230010558,
+  "llm_seconds": 0.6566223300033016
+ },
+ {
+  "text": "Podrías llevarme hasta el ayuntamiento",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "ayuntamiento",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "ayuntamiento",
+   "out"
+  ],
+  "seconds": 0.5889028050005436,
+  "llm_seconds": 0.5535851289969287
+ },
+ {
+  "text": "Quiero hacer la compra vamos al supermercado",
+  "group": "_final",
+  "expected": [
+   "guiado",
+   "supermercado",
+   "out"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "guiado",
+   "supermercado",
+   "out"
+  ],
+  "seconds": 0.5893406949980999,
+  "llm_seconds": 0.5658920339992619
+ },
+ {
+  "text": "Dónde está la silla",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "silla",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "silla",
+   "in"
+  ],
+  "seconds": 0.5478827530023409,
+  "llm_seconds": 0.5253164079986163
+ },
+ {
+  "text": "Búscame las gafas",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "gafas",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "gafas",
+   "in"
+  ],
+  "seconds": 0.5904099940016749,
+  "llm_seconds": 0.5609564719998161
+ },
+ {
+  "text": "No encuentro mis zapatillas",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "zapatillas",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "zapatillas",
+   "in"
+  ],
+  "seconds": 0.588426365997293,
+  "llm_seconds": 0.5542929700022796
+ },
+ {
+  "text": "He perdido el teléfono móvil",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "telefono",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "telefono movil",
+   "in"
+  ],
+  "seconds": 0.5893690180018893,
+  "llm_seconds": 0.5681006729937508
+ },
+ {
+  "text": "Hay algún banco libre",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "banco",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "banco libre",
+   "in"
+  ],
+  "seconds": 0.5576248579964158,
+  "llm_seconds": 0.5212758199995733
+ },
+ {
+  "text": "Ayúdame a encontrar la salida",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "salida",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "salida",
+   "in"
+  ],
+  "seconds": 0.5552885839933879,
+  "llm_seconds": 0.5341673989969422
+ },
+ {
+  "text": "Busca una silla para que me siente",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "silla",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "silla para",
+   "in"
+  ],
+  "seconds": 0.5543303419981385,
+  "llm_seconds": 0.524870020999515
+ },
+ {
+  "text": "Sabes si hay una fuente por aquí",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "fuente",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "fuente",
+   "out"
+  ],
+  "seconds": 0.555361491999065,
+  "llm_seconds": 0.5351739799953066
+ },
+ {
+  "text": "Dónde está el sofá",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "sofa",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "sofa",
+   "in"
+  ],
+  "seconds": 0.5879096259959624,
+  "llm_seconds": 0.555797700995754
+ },
+ {
+  "text": "Encuéntrame a mi hermano",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "hermano",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "hermano",
+   "in"
+  ],
+  "seconds": 0.588542335004604,
+  "llm_seconds": 0.5673932349964161
+ },
+ {
+  "text": "Ves algún semáforo",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "semaforo",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que busque semáforo?",
+  "got": [
+   "busqueda",
+   "semaforo",
+   "unknown"
+  ],
+  "seconds": 0.5880678449975676,
+  "llm_seconds": 0.5639716669975314
+ },
+ {
+  "text": "Busca el cargador del móvil",
+  "group": "_final",
+  "expected": [
+   "busqueda",
+   "cargador",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "busqueda",
+   "cargador del movil",
+   "in"
+  ],
+  "seconds": 0.6538113600036013,
+  "llm_seconds": 0.6273420430006809
+ },
+ {
+  "text": "Qué hay delante mío",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008857030043145642,
+  "llm_seconds": 0.5639414360048249
+ },
+ {
+  "text": "Dime qué tengo a la derecha",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007510959985665977,
+  "llm_seconds": 0.5000180850038305
+ },
+ {
+  "text": "Cómo es la calle por la que vamos",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007940200011944398,
+  "llm_seconds": 0.506321957000182
+ },
+ {
+  "text": "Descríbeme lo que tienes delante",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008235230052378029,
+  "llm_seconds": 0.5591967619984644
+ },
+ {
+  "text": "Qué estás viendo",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007808660011505708,
+  "llm_seconds": 0.5712750120001147
+ },
+ {
+  "text": "Hay gente alrededor",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007382979965768754,
+  "llm_seconds": 0.5014559819974238
+ },
+ {
+  "text": "Qué hay en esta habitación",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007246400055009872,
+  "llm_seconds": 0.5079437960012001
+ },
+ {
+  "text": "Cuéntame qué hay por aquí cerca",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007180460015661083,
+  "llm_seconds": 0.5644060710037593
+ },
+ {
+  "text": "Me puedes decir dónde estoy",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.5876376960004563,
+  "llm_seconds": 0.5673296519962605
+ },
+ {
+  "text": "Está el camino libre",
+  "group": "_final",
+  "expected": [
+   "reconocimiento",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": false,
+  "joint": "asks",
+  "question": "¿Quieres que busque camino libre?",
+  "got": [
+   "busqueda",
+   "camino libre",
+   "unknown"
+  ],
+  "seconds": 0.5211256589973345,
+  "llm_seconds": 0.504170318999968
+ },
+ {
+  "text": "Hola buenas",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.000954160001128912,
+  "llm_seconds": 0.5648418819982908
+ },
+ {
+  "text": "Qué tal has dormido",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0010591919999569654,
+  "llm_seconds": 0.5669541530005517
+ },
+ {
+  "text": "No me lleves a la cocina",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "asks",
+  "question": "¿Quieres que te lleve a este sitio: cocina?",
+  "got": [
+   "guiado",
+   "cocina",
+   "in"
+  ],
+  "seconds": 0.5538555839957553,
+  "llm_seconds": 0.5381030659991666
+ },
+ {
+  "text": "No quiero ir al parque",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008991590002551675,
+  "llm_seconds": 0.5722238320013275
+ },
+ {
+  "text": "Ya no hace falta que busques las llaves",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009297579963458702,
+  "llm_seconds": 0.5391729670009227
+ },
+ {
+  "text": "Mejor no vamos a ningún lado",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": false,
+  "joint": "asks",
+  "question": "No te he entendido. ¿Me lo repites?",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.5864805480014184,
+  "llm_seconds": 0.5697012380041997
+ },
+ {
+  "text": "Hoy he comido en casa de mi hija",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0010112970048794523,
+  "llm_seconds": 0.574213426996721
+ },
+ {
+  "text": "La farmacia estaba cerrada",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.523556036001537,
+  "llm_seconds": 0.5072730940009933
+ },
+ {
+  "text": "Mañana iremos al médico",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": false,
+  "joint": "wrong",
+  "question": "",
+  "got": [
+   "guiado",
+   "medico",
+   "out"
+  ],
+  "seconds": 0.5510415300013847,
+  "llm_seconds": 0.5433552320027957
+ },
+ {
+  "text": "Cuánto cuesta el autobús",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009239510036422871,
+  "llm_seconds": 0.5670087679973221
+ },
+ {
+  "text": "Pon las noticias",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0006535759966936894,
+  "llm_seconds": 0.598240685001656
+ },
+ {
+  "text": "Qué día es mañana",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0006329979951260611,
+  "llm_seconds": 0.5640589909962728
+ },
+ {
+  "text": "Te has portado muy bien",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0007943300006445497,
+  "llm_seconds": 0.5734818830023869
+ },
+ {
+  "text": "Estoy hablando por teléfono",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0009929630032274872,
+  "llm_seconds": 0.5683738640000229
+ },
+ {
+  "text": "Llama a mi hijo y dile que llego tarde",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.00098977200104855,
+  "llm_seconds": 0.5395703510002932
+ },
+ {
+  "text": "Quién es ese actor",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": false,
+  "joint": "wrong",
+  "question": "",
+  "got": [
+   "reconocimiento",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0008720140031073242,
+  "llm_seconds": 0.5665964369982248
+ },
+ {
+  "text": "Tengo ganas de que llegue el verano",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": true,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.0010851000042748637,
+  "llm_seconds": 0.5800271250045625
+ },
+ {
+  "text": "A mi madre le encanta ese sofá",
+  "group": "_final",
+  "expected": [
+   "desconocido",
+   "",
+   "any"
+  ],
+  "llm": false,
+  "small": true,
+  "joint": "ok",
+  "question": "",
+  "got": [
+   "desconocido",
+   "",
+   "unknown"
+  ],
+  "seconds": 0.000984892998530995,
+  "llm_seconds": 0.505705556999601
+ }
+]

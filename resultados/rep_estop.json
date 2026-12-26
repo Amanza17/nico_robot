@@ -1,0 +1,92 @@
+[
+ {
+  "speed": 0.6,
+  "seconds": 0.18700106700271135,
+  "metres": 0.05760590362729742,
+  "button": "back",
+  "held": true,
+  "resume": 0.28288461199917947,
+  "ok": true
+ },
+ {
+  "speed": 0.6,
+  "seconds": 0.2066423219985154,
+  "metres": 0.06957993471287824,
+  "button": "circle",
+  "held": true,
+  "resume": 0.28341237800123054,
+  "ok": true
+ },
+ {
+  "speed": 0.6,
+  "seconds": 0.17983236899817712,
+  "metres": 0.045600158011542116,
+  "button": "back",
+  "held": true,
+  "resume": 0.27496439999958966,
+  "ok": true
+ },
+ {
+  "speed": 0.6,
+  "seconds": 0.21050301300056162,
+  "metres": 0.06953012427805683,
+  "button": "circle",
+  "held": true,
+  "resume": 0.2826290800003335,
+  "ok": true
+ },
+ {
+  "speed": 0.6,
+  "seconds": 0.2092275309987599,
+  "metres": 0.06860830683479897,
+  "button": "circle",
+  "held": true,
+  "resume": 0.270128479001869,
+  "ok": true
+ },
+ {
+  "speed": 0.49999999999999994,
+  "seconds": 0.1495561000010639,
+  "metres": 0.040781688776084,
+  "button": "back",
+  "held": true,
+  "resume": 0.2584942770008638,
+  "ok": true
+ },
+ {
+  "speed": 0.6,
+  "seconds": 0.20176853799785022,
+  "metres": 0.06962816154050602,
+  "button": "back",
+  "held": true,
+  "resume": 0.2704347949984367,
+  "ok": true
+ },
+ {
+  "speed": 0.6,
+  "seconds": 0.18373762099872692,
+  "metres": 0.05757722600021047,
+  "button": "circle",
+  "held": true,
+  "resume": 0.27582845199867734,
+  "ok": true
+ },
+ {
+  "speed": 0.6,
+  "seconds": 0.1798619820001477,
+  "metres": 0.04559815976931788,
+  "button": "back",
+  "held": true,
+  "resume": 0.27526189199852524,
+  "ok": true
+ },
+ {
+  "speed": 0.5454545454545455,
+  "seconds": 0.2071726399990439,
+  "metres": 0.07079067372393547,
+  "button": "circle",
+  "held": true,
+  "resume": 0.27514903799965396,
+  "ok": true
+ }
+]
