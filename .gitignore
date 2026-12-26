@@ -1,0 +1,58 @@
+# ROS 2 / colcon
+build/
+install/
+log/
+ros2_ws/src/thirdparty/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv*/
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Claves
+.env
+.env.*
+*credentials*.json
+
+# Rama «recursos»: se traen con scripts/recursos.sh
+/ros2_ws/models/
+/videos/
+/resultados/videos/
+/stages/*/data/
+/stages/*/textures/
+
+# Lo que genera stages/*/regenerar.sh
+/stages/*/gazebo/meshes/
+/stages/*/gazebo/people/
+/stages/*/gazebo/*.sdf
+/stages/*/isaac/people/
+/stages/*/isaac/props/
+/stages/*/isaac/*.usd[ac]
+*.so
+
+# Mapas y modelos que se descargan o se generan
+/models/
+/osm*/
+/map_creator/cache/
+/map_creator/output_*/
+/map_creator/costmap_*
+/map_creator/map_server_params.yaml
+/ia_modules/*/data*/
+/ia_modules/**/runs/
+*.pt
+
+# LaTeX
+/memoria/*.aux
+/memoria/*.blg
+/memoria/*.fdb_latexmk
+/memoria/*.fls
+/memoria/*.lo[fgt]
+/memoria/*.out
+/memoria/*.toc
+/memoria/capitulos/*.aux

@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.patch -text
+*.pdf binary
+*.onnx binary
+*.onnx.data binary
+*.npz binary
+*.stl binary
+*.pgm binary
