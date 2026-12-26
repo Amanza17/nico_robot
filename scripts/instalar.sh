@@ -22,5 +22,14 @@ if [ "$1" != --sin-pip ]; then
 fi
 
 echo "== Compilación"
-colcon build --symlink-install --packages-up-to "${packages[@]}" --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
+# Los paquetes de C++ piden unos 2 GB por proceso: con poca memoria libre, menos procesos y un paquete cada vez.
+free_gb=$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/meminfo)
+jobs=${NICO_PROCESOS:-$(( free_gb/2 < 1 ? 1 : free_gb/2 ))}
+limit=()
+if [ "$jobs" -lt "$(nproc)" ]; then
+    echo "Con $jobs procesos, por la memoria libre (se cambia con NICO_PROCESOS=N)"
+    export MAKEFLAGS="-j$jobs"
+    limit=(--executor sequential)
+fi
+colcon build --symlink-install "${limit[@]}" --packages-up-to "${packages[@]}" --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
 echo "Listo. En cada terminal: source $(pwd)/install/setup.bash"
