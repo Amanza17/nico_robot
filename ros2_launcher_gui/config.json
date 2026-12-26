@@ -1,0 +1,317 @@
+{
+  "workspace": "../ros2_ws",
+  "ros_setup": "/opt/ros/jazzy/setup.bash",
+  "workspace_setup": "install/setup.bash",
+  "launchers": [
+    {
+      "id": "robot_nico_services",
+      "name": "Robot Nico - servicios HRI",
+      "mode": "common",
+      "description": "Ollama, DialoStack, TTS Piper, sound_play, STT Gemini y extractor conjunto.",
+      "command": "ros2 launch robot_nico robot_nico_services.launch.py",
+      "components": [
+        {
+          "name": "ollama_server",
+          "command": "ollama serve"
+        },
+        {
+          "name": "llm_manager_node",
+          "command": "ros2 launch ros2_llm_manager llm_manager.launch.py"
+        },
+        {
+          "name": "tts_service_piper",
+          "command": "ros2 run simple_hri tts_service_piper --ros-args -p model_path:=$HOME/.local/share/dialostack/models/es_ES-sharvard-medium.onnx -p play_sound:=true"
+        },
+        {
+          "name": "soundplay_node",
+          "command": "ros2 run sound_play soundplay_node.py"
+        },
+        {
+          "name": "stt_service_gemini",
+          "command": "ros2 run simple_hri stt_service_gemini"
+        },
+        {
+          "name": "extract_service_dialostack",
+          "command": "ros2 run simple_hri extract_service_dialostack --ros-args -p provider:=ollama -p model:=qwen2.5:3b -p max_tokens:=160 -p timeout_sec:=90.0"
+        }
+      ]
+    },
+    {
+      "id": "wakeword",
+      "name": "Wakeword Nico",
+      "mode": "common",
+      "description": "Detector de palabra de activacion con el modelo oye_nico.",
+      "command": "ros2 launch nico_wakeword wakeword.launch.py model_path:=$PWD/src/nico_wakeword/config/oye_nico.onnx",
+      "components": [
+        {
+          "name": "wakeword_node",
+          "command": "ros2 run nico_wakeword wakeword_node --ros-args -p model_path:=$PWD/src/nico_wakeword/config/oye_nico.onnx"
+        }
+      ]
+    },
+    {
+      "id": "robot_nico_main",
+      "name": "Robot Nico - main",
+      "mode": "common",
+      "description": "Nodo principal del robot.",
+      "command": "ros2 run robot_nico robot_nico_main",
+      "components": [
+        {
+          "name": "robot_nico_main",
+          "command": "ros2 run robot_nico robot_nico_main"
+        }
+      ]
+    },
+    {
+      "id": "object_perception",
+      "name": "Objetos - deteccion 3D",
+      "mode": "common",
+      "description": "Detector de objetos y puertas con profundidad o LiDAR.",
+      "command": "ros2 launch robot_nico object_perception.launch.py",
+      "components": [
+        {
+          "name": "object_detector"
+        },
+        {
+          "name": "object_depth_localizer"
+        },
+        {
+          "name": "object_lidar_localizer"
+        }
+      ]
+    },
+    {
+      "id": "camera_pub",
+      "name": "Camara RGB",
+      "mode": "common",
+      "description": "Publicador de camara local en /rgbd_camera/image.",
+      "command": "./scripts/pub_cam.py --camera 0 --topic /rgbd_camera/image --rate 10",
+      "components": [
+        {
+          "name": "pub_cam",
+          "command": "./scripts/pub_cam.py --camera 0 --topic /rgbd_camera/image --rate 10"
+        }
+      ]
+    },
+    {
+      "id": "source_nico",
+      "name": "source nico",
+      "mode": "common",
+      "description": "",
+      "command": "source install/setup.bash",
+      "components": []
+    },
+    {
+      "id": "controlador_isaac_sim",
+      "name": "controlador isaac sim",
+      "mode": "common",
+      "description": "",
+      "command": "ros2 launch go2_cmdvel_controller controller.launch.py",
+      "components": []
+    },
+    {
+      "id": "local_nav2",
+      "name": "local_nav2",
+      "mode": "interior",
+      "description": "Nav2 local para Nico/Go2 en Isaac Sim.",
+      "command": "ros2 launch robot_nico go2_isaac_nav2.launch.py",
+      "components": [
+        {
+          "name": "tf_to_odom_node",
+          "command": "ros2 run robot_nico tf_to_odom.py"
+        },
+        {
+          "name": "map_server"
+        },
+        {
+          "name": "controller_server"
+        },
+        {
+          "name": "smoother_server"
+        },
+        {
+          "name": "planner_server"
+        },
+        {
+          "name": "behavior_server"
+        },
+        {
+          "name": "bt_navigator"
+        },
+        {
+          "name": "waypoint_follower"
+        },
+        {
+          "name": "velocity_smoother"
+        },
+        {
+          "name": "lifecycle_manager_navigation"
+        }
+      ]
+    },
+    {
+      "id": "supervised_nav2",
+      "name": "Interior - Nav2 con cruces",
+      "mode": "interior",
+      "description": "Nav2 con anillo, modo pseudo-guiado y cruces. No lanzar a la vez que local_nav2.",
+      "command": "ros2 launch robot_nico supervised_navigation.launch.py",
+      "components": [
+        {
+          "name": "motion_gate"
+        },
+        {
+          "name": "pseudo_guided"
+        },
+        {
+          "name": "crossing_perception"
+        },
+        {
+          "name": "vehicle_monitor"
+        },
+        {
+          "name": "crossing_scan"
+        },
+        {
+          "name": "crossing_supervisor"
+        },
+        {
+          "name": "bt_navigator"
+        }
+      ]
+    },
+    {
+      "id": "local_easynav",
+      "name": "local_easynav",
+      "mode": "interior",
+      "description": "EasyNav local para Nico/Go2 en Isaac Sim.",
+      "command": "ros2 launch robot_nico go2_isaac_easynav.launch.py",
+      "components": [
+        {
+          "name": "tf_to_odom_node",
+          "command": "ros2 run robot_nico tf_to_odom.py"
+        },
+        {
+          "name": "gps_emulator_node",
+          "command": "ros2 run robot_nico gps_emulator_node"
+        },
+        {
+          "name": "system_main"
+        }
+      ]
+    },
+    {
+      "id": "osrm_cyl",
+      "name": "OSRM CyL foot",
+      "mode": "exterior",
+      "description": "Servidor OSRM foot para Castilla y Leon en localhost:5001.",
+      "command": "docker run --rm -i --name osrm_cyl -p 5001:5000 -v \"$NICO_ROOT/osm-foot\":/data osrm/osrm-backend osrm-routed --algorithm mld /data/castilla-y-leon-latest.osrm",
+      "components": [
+        {
+          "name": "osrm_cyl",
+          "command": "docker run --rm -i --name osrm_cyl -p 5001:5000 -v \"$NICO_ROOT/osm-foot\":/data osrm/osrm-backend osrm-routed --algorithm mld /data/castilla-y-leon-latest.osrm"
+        }
+      ]
+    },
+    {
+      "id": "osrm_madrid",
+      "name": "OSRM Madrid foot",
+      "mode": "exterior",
+      "description": "Servidor OSRM peatonal de Madrid con datos MLD ya preparados. Puerto 5001: detener OSRM CyL antes de iniciarlo.",
+      "command": "docker run --rm -i --name osrm_madrid -p 5001:5000 -v \"$NICO_ROOT/osm-foot\":/data:ro osrm/osrm-backend osrm-routed --algorithm mld /data/madrid-latest.osrm",
+      "components": [
+        {
+          "name": "osrm_madrid",
+          "command": "docker run --rm -i --name osrm_madrid -p 5001:5000 -v \"$NICO_ROOT/osm-foot\":/data:ro osrm/osrm-backend osrm-routed --algorithm mld /data/madrid-latest.osrm"
+        }
+      ]
+    },
+    {
+      "id": "outdoor_localization",
+      "name": "Exterior - localizacion GPS/odom",
+      "mode": "exterior",
+      "description": "EKF, navsat_transform y emulacion de sensores exteriores para Isaac Sim.",
+      "command": "ros2 launch robot_nico outdoor_localization.launch.py",
+      "components": [
+        {
+          "name": "outdoor_ekf_local"
+        },
+        {
+          "name": "outdoor_ekf_global"
+        },
+        {
+          "name": "outdoor_navsat"
+        },
+        {
+          "name": "outdoor_gps_emulator"
+        }
+      ]
+    },
+    {
+      "id": "outdoor_route_debug",
+      "name": "Exterior - navegacion por ruta",
+      "mode": "exterior",
+      "description": "Generacion de mapas outdoor, Nav2 y navegacion por objetivos GPS.",
+      "command": "ros2 launch robot_nico debug_outdoor_route.launch.py",
+      "components": [
+        {
+          "name": "navigate_outdoor_route_server"
+        },
+        {
+          "name": "debug_outdoor_route_bt"
+        },
+        {
+          "name": "outdoor_first_map"
+        },
+        {
+          "name": "bt_navigator"
+        },
+        {
+          "name": "controller_server"
+        },
+        {
+          "name": "planner_server"
+        }
+      ]
+    },
+    {
+      "id": "robot_nico_outdoor",
+      "name": "Exterior - Nico completo",
+      "mode": "exterior",
+      "description": "Localizacion, rutas, cruces, objetos y main. No lanzar a la vez que el main ni las otras entradas de exterior.",
+      "command": "ros2 launch robot_nico robot_nico_outdoor.launch.py",
+      "components": [
+        {
+          "name": "robot_nico_main"
+        },
+        {
+          "name": "navigate_outdoor_route_server"
+        },
+        {
+          "name": "motion_gate"
+        },
+        {
+          "name": "crossing_supervisor"
+        },
+        {
+          "name": "object_detector"
+        },
+        {
+          "name": "bt_navigator"
+        }
+      ]
+    },
+    {
+      "id": "gps_location_pub",
+      "name": "Exterior - publicar GPS destino",
+      "mode": "exterior",
+      "description": "Publica continuamente un punto GPS de prueba en /gps_location.",
+      "command": "ros2 topic pub --rate 2 /gps_location geometry_msgs/msg/Point \"{x: -3.838402, y: 40.300570, z: 0.0}\"",
+      "components": [
+        {
+          "name": "gps_location_pub",
+          "command": "ros2 topic pub --rate 2 /gps_location geometry_msgs/msg/Point \"{x: -3.838402, y: 40.300570, z: 0.0}\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+/* Outdoor page: same look as the launcher, one row per step. */
+body.outdoor { display: block; }
+.outdoor main { max-width: 1400px; margin: 0 auto; }
+.outdoor .brand { margin: 0; }
+.outdoor .graph-error { margin: 0 0 14px; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.step { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+  border: 1px solid #2b343b; border-radius: 8px; padding: 12px; background: #151a1e; }
+.step.running { border-color: #477a73; }
+.step.starting { border-color: #6d5b2f; }
+.step.failed { border-color: #7a3d3d; }
+.step.selected { background: #1b2227; }
+.step h3 { margin: 0; font-size: 14px; }
+.number { color: #d8b45b; font-weight: 700; font-size: 16px; text-align: center; }
+.step .status { margin-top: 5px; }
+.step-actions { display: flex; gap: 8px; }
+.step-actions button { min-width: 78px; }
+.fields { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 6px; }
+.fields label { display: grid; gap: 4px; color: #9facb5; font-size: 12px; }
+.fields input { width: 150px; padding: 7px 9px; }
+.fields select { padding: 7px 9px; background: #11181d; color: inherit; border: 1px solid #34424c; border-radius: 6px; font: inherit; }
+.fields label.check { display: flex; align-items: center; gap: 8px; }
+.fields label.check input { width: auto; }
+.log-panel { margin: 0; border: 1px solid #2b343b; border-radius: 8px; background: #151a1e; overflow: hidden;
+  position: sticky; top: 16px; }
+.log-panel .log-head { border-top: 0; }
+.log-panel code { display: block; padding: 10px 14px; color: #b9c8cf; font-size: 12px; white-space: pre-wrap;
+  overflow-wrap: anywhere; }
+.log-panel .logs { height: calc(100vh - 260px); min-height: 220px; max-height: none; overflow-wrap: anywhere; }
+.after { margin-top: 16px; }
+.outdoor a { color: #9dd4ca; }
+:focus-visible { outline: 2px solid #d8b45b; outline-offset: 2px; }
+@media (max-width: 900px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .log-panel { position: static; }
+  .log-panel .logs { height: 320px; }
+}
+@media (max-width: 520px) {
+  .step { grid-template-columns: 26px minmax(0, 1fr); }
+  .step-actions, .fields { grid-column: 2; }
+}

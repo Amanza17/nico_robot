@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ROS2 Launcher GUI</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="mark"></span>
+        <div>
+          <h1>ROS2 Launcher</h1>
+          <p id="workspace">Cargando workspace...</p>
+        </div>
+      </div>
+
+      <section>
+        <div class="section-title">
+          <h2>Launchers</h2>
+          <button id="reloadConfig" title="Recargar config">Recargar</button>
+        </div>
+        <div class="mode-panel">
+          <span class="mode-label">Entorno activo</span>
+          <div class="mode-switch" role="group" aria-label="Filtrar launchers por entorno">
+            <button data-mode="interior" class="active">Interior</button>
+            <button data-mode="exterior">Exterior</button>
+          </div>
+          <p id="modeDescription">Servicios comunes e infraestructura interior.</p>
+        </div>
+        <div id="launchers" class="launcher-list"></div>
+      </section>
+
+      <section class="custom">
+        <h2>Nuevo comando</h2>
+        <input id="customName" placeholder="Nombre">
+        <textarea id="customCommand" rows="3" placeholder="ros2 launch paquete archivo.launch.py arg:=valor"></textarea>
+        <div class="row">
+          <button id="runCustom">Lanzar</button>
+          <button id="saveCustom">Guardar</button>
+        </div>
+      </section>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <h2>Sesiones</h2>
+          <p>Estado de launchers, procesos detectados, logs y grafo ROS.</p>
+        </div>
+        <div class="top-actions">
+          <div class="view-switch" role="group" aria-label="Vista">
+            <button id="viewMinimal" class="active">Minimal</button>
+            <button id="viewDetailed">Detallado</button>
+          </div>
+          <div id="summary" class="summary"></div>
+        </div>
+      </header>
+
+      <section id="sessions" class="sessions minimal"></section>
+
+      <section class="graph">
+        <div class="tabs">
+          <button class="tab active" data-tab="topics">Topics</button>
+          <button class="tab" data-tab="nodes">Nodos</button>
+          <button class="tab" data-tab="services">Servicios</button>
+        </div>
+        <div id="graphError" class="graph-error hidden"></div>
+        <div id="graphList" class="graph-list"></div>
+      </section>
+    </main>
+
+    <dialog id="topicDialog">
+      <div class="dialog-head">
+        <h2 id="topicTitle">Topic</h2>
+        <button id="closeTopic">Cerrar</button>
+      </div>
+      <div class="topic-actions">
+        <button data-topic-mode="echo">Suscribirme</button>
+        <button data-topic-mode="once">Leer 1 mensaje</button>
+        <button data-topic-mode="hz">Frecuencia</button>
+        <button data-topic-mode="bw">Ancho de banda</button>
+      </div>
+      <pre id="topicInfo"></pre>
+    </dialog>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

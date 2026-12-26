@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nico en exterior</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/exterior.css">
+  </head>
+  <body class="outdoor">
+    <main>
+      <header class="topbar">
+        <div class="brand">
+          <span class="mark"></span>
+          <div>
+            <h1>Nico en exterior</h1>
+            <p>Lanza cada pieza en orden y espera a que ponga «en marcha».</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span id="summary" class="pill" role="status"></span>
+          <button id="stopAll" class="danger">Parar todo</button>
+        </div>
+      </header>
+      <div id="notice" class="graph-error hidden" role="alert"></div>
+      <div class="columns">
+        <ol id="steps" class="steps"></ol>
+        <section class="log-panel">
+          <div class="log-head">
+            <h2 id="logTitle">Registro</h2>
+            <button id="copyLog">Copiar</button>
+          </div>
+          <code id="logCommand"></code>
+          <pre id="log" class="logs" tabindex="0"></pre>
+        </section>
+      </div>
+      <p class="after">Con todo en marcha: di «Oye Nico», espera a que conteste «Dime» y pide «Llévame a la farmacia».
+        <a href="/">Abrir el lanzador completo</a></p>
+    </main>
+    <script src="/exterior.js"></script>
+  </body>
+</html>
