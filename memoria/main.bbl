@@ -1,0 +1,165 @@
+\begin{thebibliography}{10}
+
+\bibitem{cheng2024yoloworld}
+Tianheng Cheng, Lin Song, Yixiao Ge, Wenyu Liu, Xinggang Wang, and Ying Shan.
+\newblock {YOLO-World}: Real-time open-vocabulary object detection.
+\newblock In {\em IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2024.
+
+\bibitem{colledanchise2018bt}
+Michele Colledanchise and Petter Ögren.
+\newblock {\em Behavior Trees in Robotics and {AI}: An Introduction}.
+\newblock CRC Press, 2018.
+
+\bibitem{fox1999mcl}
+Dieter Fox, Wolfram Burgard, Frank Dellaert, and Sebastian Thrun.
+\newblock {Monte Carlo} localization: Efficient position estimation for mobile
+  robots.
+\newblock In {\em National Conference on Artificial Intelligence (AAAI)}, 1999.
+
+\bibitem{fox1997dwa}
+Dieter Fox, Wolfram Burgard, and Sebastian Thrun.
+\newblock The dynamic window approach to collision avoidance.
+\newblock {\em IEEE Robotics \& Automation Magazine}, 4(1):23--33, 1997.
+
+\bibitem{fopg2026}
+{Fundación ONCE del Perro Guía}.
+\newblock Dossier de prensa.
+\newblock
+  \url{https://perrosguia.once.es/actualidad/galeria-multimedia/folletos-informativos/dossier-de-prensa-fopg-2026-1.pdf},
+  2026.
+\newblock Consultado el 23 de diciembre de 2026.
+
+\bibitem{googletiles}
+{Google}.
+\newblock Map tiles {API} policies.
+\newblock \url{https://developers.google.com/maps/documentation/tile/policies}.
+\newblock Consultado el 23 de diciembre de 2026.
+
+\bibitem{guerreiro2019cabot}
+João Guerreiro, Daisuke Sato, Saki Asakawa, Huixu Dong, Kris~M. Kitani, and
+  Chieko Asakawa.
+\newblock {CaBot}: Designing and evaluating an autonomous navigation robot for
+  blind people.
+\newblock In {\em 21st International ACM SIGACCESS Conference on Computers and
+  Accessibility (ASSETS)}, pages 68--82, 2019.
+
+\bibitem{haklay2008osm}
+Mordechai Haklay and Patrick Weber.
+\newblock {OpenStreetMap}: User-generated street maps.
+\newblock {\em IEEE Pervasive Computing}, 7(4):12--18, 2008.
+
+\bibitem{ivanchenko2008crosswatch}
+Volodymyr Ivanchenko, James Coughlan, and Huiying Shen.
+\newblock Crosswatch: A camera phone system for orienting visually impaired
+  pedestrians at traffic intersections.
+\newblock In {\em International Conference on Computers Helping People with
+  Special Needs (ICCHP)}, 2008.
+
+\bibitem{lin2014coco}
+Tsung-Yi Lin, Michael Maire, Serge Belongie, James Hays, Pietro Perona, Deva
+  Ramanan, Piotr Dollár, and C.~Lawrence Zitnick.
+\newblock Microsoft {COCO}: Common objects in context.
+\newblock In {\em European Conference on Computer Vision (ECCV)}, 2014.
+
+\bibitem{luxen2011osrm}
+Dennis Luxen and Christian Vetter.
+\newblock Real-time routing with {OpenStreetMap} data.
+\newblock In {\em 19th ACM SIGSPATIAL International Conference on Advances in
+  Geographic Information Systems}, pages 513--516, 2011.
+
+\bibitem{macenski2021slam}
+Steve Macenski and Ivona Jambrecic.
+\newblock {SLAM Toolbox}: {SLAM} for the dynamic world.
+\newblock {\em Journal of Open Source Software}, 6(61):2783, 2021.
+
+\bibitem{macenski2020marathon}
+Steve Macenski, Francisco Martín, Ruffin White, and Jonatan Ginés~Clavero.
+\newblock The marathon 2: A navigation system.
+\newblock In {\em IEEE/RSJ International Conference on Intelligent Robots and
+  Systems (IROS)}, 2020.
+
+\bibitem{macenski2022ros2}
+Steven Macenski, Tully Foote, Brian Gerkey, Chris Lalancette, and William
+  Woodall.
+\newblock Robot operating system 2: Design, architecture, and uses in the wild.
+\newblock {\em Science Robotics}, 7(66):eabm6074, 2022.
+
+\bibitem{mittal2023orbit}
+Mayank Mittal et~al.
+\newblock Orbit: A unified simulation framework for interactive robot learning
+  environments.
+\newblock {\em IEEE Robotics and Automation Letters}, 8(6):3740--3747, 2023.
+
+\bibitem{moore2014localization}
+Thomas Moore and Daniel Stouch.
+\newblock A generalized extended kalman filter implementation for the robot
+  operating system.
+\newblock In {\em 13th International Conference on Intelligent Autonomous
+  Systems (IAS-13)}, 2014.
+
+\bibitem{parasuraman1997}
+Raja Parasuraman and Victor Riley.
+\newblock Humans and automation: Use, misuse, disuse, abuse.
+\newblock {\em Human Factors}, 39(2):230--253, 1997.
+
+\bibitem{qwen2024}
+{Qwen Team}.
+\newblock {Qwen2.5} technical report.
+\newblock {\em arXiv preprint arXiv:2412.15115}, 2024.
+
+\bibitem{radford2022whisper}
+Alec Radford, Jong~Wook Kim, Tao Xu, Greg Brockman, Christine McLeavey, and
+  Ilya Sutskever.
+\newblock Robust speech recognition via large-scale weak supervision.
+\newblock {\em arXiv preprint arXiv:2212.04356}, 2022.
+
+\bibitem{redmon2016yolo}
+Joseph Redmon, Santosh Divvala, Ross Girshick, and Ali Farhadi.
+\newblock You only look once: Unified, real-time object detection.
+\newblock In {\em IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR)}, 2016.
+
+\bibitem{tobin2017domain}
+Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech Zaremba, and
+  Pieter Abbeel.
+\newblock Domain randomization for transferring deep neural networks from
+  simulation to the real world.
+\newblock In {\em IEEE/RSJ International Conference on Intelligent Robots and
+  Systems (IROS)}, 2017.
+
+\bibitem{wilson1927}
+Edwin~B. Wilson.
+\newblock Probable inference, the law of succession, and statistical inference.
+\newblock {\em Journal of the American Statistical Association},
+  22(158):209--212, 1927.
+
+\bibitem{xiao2021guide}
+Anxing Xiao, Wenzhe Tong, Lizhi Yang, Jun Zeng, Zhongyu Li, and Koushil
+  Sreenath.
+\newblock Robotic guide dog: Leading a human with leash-guided hybrid physical
+  interaction.
+\newblock In {\em IEEE International Conference on Robotics and Automation
+  (ICRA)}, pages 11470--11476, 2021.
+
+\bibitem{yamauchi1997frontier}
+Brian Yamauchi.
+\newblock A frontier-based approach for autonomous exploration.
+\newblock In {\em IEEE International Symposium on Computational Intelligence in
+  Robotics and Automation (CIRA)}, 1997.
+
+\bibitem{semaforo2}
+{yris}.
+\newblock Semaforo pedestre, versión 2 (conjunto de datos).
+\newblock Roboflow Universe,
+  \url{https://universe.roboflow.com/yris/semaforo-pedestre/dataset/2}.
+\newblock Licencia CC BY 4.0. Consultado el 23 de diciembre de 2026.
+
+\bibitem{yu2019lytnet}
+Samuel Yu, Heon Lee, and John Kim.
+\newblock {LYTNet}: A convolutional neural network for real-time pedestrian
+  traffic lights and zebra crossing recognition for the visually impaired.
+\newblock In {\em International Conference on Computer Analysis of Images and
+  Patterns (CAIP)}, 2019.
+
+\end{thebibliography}

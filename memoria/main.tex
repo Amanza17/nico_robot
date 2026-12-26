@@ -1,0 +1,32 @@
+% Memoria del TFG. Compilar con: latexmk -pdf main.tex
+% Formato segun el Reglamento de TFG de la EIF (URJC): A4, margenes 2,5 cm, Times 12, 1,5.
+\documentclass[12pt,a4paper,oneside]{book}
+\input{datos}          % <-- titulo, autoria y tutoria: rellenar aqui
+\input{preambulo}
+\begin{document}
+\frontmatter
+\input{portada}
+\input{capitulos/00_resumen}
+\tableofcontents
+\listoffigures
+\listoftables
+\mainmatter
+\input{capitulos/01_introduccion}
+\input{capitulos/02_objetivos}
+\input{capitulos/03_estado_arte}
+\input{capitulos/04_plataforma}
+\input{capitulos/05_diseno}
+\input{capitulos/06_cruces}
+\input{capitulos/07_resultados}
+\input{capitulos/07b_real}
+\input{capitulos/08_impacto}
+\input{capitulos/09_conclusiones}
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliografía}
+\bibliographystyle{plain}
+\bibliography{bibliografia}
+\appendix
+\input{capitulos/A_manual}
+\input{capitulos/B_material}
+\end{document}

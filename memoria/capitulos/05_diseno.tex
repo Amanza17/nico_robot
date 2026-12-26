@@ -1,0 +1,193 @@
+\chapter{Diseño del sistema}\label{cap:diseno}
+Este capítulo describe cómo está construido Nico. Parte de una visión general, sigue con el control del movimiento, que es la base de la seguridad, y termina con las funciones que utiliza la persona.
+
+\section{Arquitectura general}
+La figura~\ref{fig:arquitectura} resume el sistema. La petición de voz llega al orquestador, que elige la misión y lanza un árbol de comportamiento. El árbol envía objetivos a Nav2 y consulta a la percepción. Las órdenes de velocidad de cualquier modo pasan por un solo nodo, \cod{motion\_gate}, el único que publica en \cod{/cmd\_vel}.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=9mm and 10mm]
+\node[caja] (voz) {Voz\\(palabra clave, STT, LLM)};
+\node[caja,right=of voz] (orq) {Orquestador\\y árboles};
+\node[caja,right=of orq] (ruta) {Rutas exteriores\\(OSRM, mapas)};
+\node[caja,below=14mm of orq] (nav) {Nav2};
+\node[caja,left=of nav] (guiado) {Modo\\pseudo-guiado};
+\node[caja,right=of nav] (percep) {Percepción\\(objetos, cruces)};
+\node[caja,below=14mm of nav,fill=tinta,text=white,minimum width=34mm] (puerta) {\cod{motion\_gate}};
+\node[caja,left=of puerta] (anillo) {Anillo};
+\node[caja,right=of puerta] (lidar) {LiDAR};
+\node[caja,below=of puerta] (robot) {Go2};
+\draw[flecha] (voz)--(orq);\draw[flecha] (orq)--(ruta);\draw[flecha] (orq)--(nav);\draw[flecha] (ruta)--(nav);
+\draw[flecha] (percep)--(orq);\draw[flecha] (guiado)--(nav);\draw[flecha] (nav)--(puerta);
+\draw[flecha] (percep)--(puerta);\draw[flecha] (anillo)--(puerta);\draw[flecha] (anillo)--(guiado);\draw[flecha] (lidar)--(puerta);\draw[flecha] (puerta)--(robot);
+\end{tikzpicture}
+\caption{Arquitectura de Nico. Todas las velocidades atraviesan \cod{motion\_gate}.}\label{fig:arquitectura}
+\end{figure}
+
+Dividir el sistema en nodos independientes tiene una ventaja que va más allá del orden: un fallo queda contenido. Si el detector de objetos se bloquea, el robot no encontrará la silla, pero seguirá obedeciendo al anillo. La tabla~\ref{tab:nodos} enumera los nodos principales.
+
+\begin{table}[htbp]\centering\small\caption{Nodos principales y consecuencia de su caída.}\label{tab:nodos}
+\begin{tabularx}{\textwidth}{lXX}\toprule Nodo & Función & Si falla\\\midrule
+\cod{motion\_gate} & Arbitra y filtra la velocidad & El controlador del robot para al dejar de recibir órdenes\\
+\cod{pseudo\_guided} & Convierte el joystick en objetivos cortos & El robot se detiene en ese modo\\
+\cod{route\_announcer} & Avisa de giros, distancia y obstáculos & Se pierden los avisos\\
+\cod{object\_detector} & Detecta objetos en la imagen & La búsqueda termina sin éxito\\
+\cod{object\_*\_localizer} & Pasa de imagen a posición 3D & La búsqueda termina sin éxito\\
+\cod{crossing\_perception} & Paso de cebra y semáforo & El robot se detiene\\
+\cod{vehicle\_monitor} & Sigue vehículos & No se autoriza el cruce\\
+\cod{crossing\_supervisor} & Decide la fase del cruce & El robot se detiene\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{De la voz a la misión}\label{sec:voz}
+La conversación empieza con una palabra clave. El audio se transcribe y del texto se extraen tres campos: la acción (guiado, búsqueda, reconocimiento o desconocida), el lugar u objeto, y si se trata de un interior o un exterior.
+
+Lo hacen dos modelos que se ejecutan en el propio equipo. El primero es un clasificador lineal entrenado para esta tarea con unas 10.000 frases de plantilla. No escribe texto: elige entre las opciones previstas, señala qué palabras de la frase son el destino e indica su seguridad, en menos de un milisegundo. El segundo es un modelo de lenguaje, más lento y con más vocabulario, que solo se consulta cuando la orden movería el robot o el primero duda.
+
+\begin{itemize}
+\item Si la petición no mueve el robot y el clasificador está seguro, se atiende al momento.
+\item Si la petición mueve el robot, los dos deben coincidir en la acción y en el destino.
+\item Si discrepan, o si el modelo de lenguaje no responde, Nico pregunta (\enquote{¿Quieres que busque puerta?}) y espera un sí.
+\end{itemize}
+
+El modelo de lenguaje tampoco genera texto libre. Su respuesta se restringe con un esquema JSON que solo admite los valores previstos, y se usa temperatura cero para que la misma frase produzca siempre la misma decisión. Cuando la petición no encaja, la acción \enquote{desconocida} evita que una frase cualquiera ponga el robot en marcha.
+
+\begin{lstlisting}[caption={Ejemplo de interpretación de una petición.},captionpos=b]
+"Ayudame a localizar mi maleta"
+{"action": "busqueda", "place": "maleta", "environment": "unknown"}
+\end{lstlisting}
+
+El orquestador es una máquina de estados con un estado de espera y uno por tipo de misión. Cada estado carga su árbol de comportamiento. Si el árbol falla, el sistema vuelve al inicio y queda listo para otra petición, en lugar de quedarse bloqueado.
+
+\section{Control de movimiento y parada}\label{sec:puerta}
+\subsection{Quién puede mover el robot}
+\cod{motion\_gate} decide en cada instante quién es el propietario del movimiento: la misión (\cod{auto}), la persona (\cod{guided}) o nadie (\cod{none}). Publica esa decisión y el resto de nodos se adapta. La tabla~\ref{tab:botones} recoge las funciones del anillo.
+
+\begin{table}[htbp]\centering\small\caption{Funciones del anillo.}\label{tab:botones}
+\begin{tabular}{ll}\toprule Control & Función\\\midrule
+Círculo o \emph{back} & Parada de emergencia\\ A & Reanudar o confirmar\\ B & Cambiar de modo\\ C & Cancelar el destino\\ D & Describir el estado\\ Joystick & Dirección\\\bottomrule\end{tabular}\end{table}
+
+Parar y reanudar usan botones distintos. Con un solo botón que alterna, pulsar dos veces por nervios volvería a poner el robot en marcha. Hay dos botones de parada porque, en una urgencia, la persona no debería tener que localizar uno en concreto.
+
+\subsection{Filtros de velocidad}
+Veinte veces por segundo, el nodo comprueba en orden las condiciones de la figura~\ref{fig:puerta}. La primera que se cumple decide, y su nombre se publica para que otros nodos puedan explicarlo en voz alta.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=3.2mm]
+\tikzset{paso/.style={caja,minimum width=82mm,minimum height=7mm},sal/.style={rotulo,anchor=west}}
+\node[paso] (a) {¿Parada activa, anillo perdido o cruce sin autorizar?};
+\node[paso,below=of a] (b) {¿Modo guiado con el joystick suelto?};
+\node[paso,below=of b] (c) {¿Órdenes de una misión ya terminada?};
+\node[paso,below=of c] (d) {¿Última orden con más de 0,3 s?};
+\node[paso,below=of d] (e) {¿Última nube de LiDAR con más de 0,6 s?};
+\node[paso,below=of e] (f) {¿Colisión prevista en menos de 0,6 s?};
+\node[paso,below=of f] (g) {¿Colisión prevista en menos de 1,5 s?};
+\node[paso,below=of g,fill=tinta,text=white] (h) {Velocidad pedida, con los límites del modo};
+\foreach \u/\v in {a/b,b/c,c/d,d/e,e/f,f/g,g/h}{\draw[flecha] (\u)--(\v);}
+\foreach \n in {a,b,c,d,e}{\draw[flecha] (\n.east)--++(9mm,0) node[sal]{parar};}
+\draw[flecha] (f.east)--++(9mm,0) node[sal]{parar o girar};
+\draw[flecha] (g.east)--++(9mm,0) node[sal]{frenar};
+\end{tikzpicture}
+\caption{Comprobaciones de \cod{motion\_gate} en cada ciclo, de arriba abajo.}\label{fig:puerta}
+\end{figure}
+
+La \textbf{caducidad} de los datos es una idea central. Un sensor que deja de publicar no avisa: simplemente queda en silencio, y el último dato sigue en memoria como si fuera válido. Por eso cada entrada lleva su hora y se descarta al envejecer.
+
+Para el \textbf{freno anticolisión}, el nodo simula la trayectoria del cuerpo del robot con la velocidad pedida y calcula cuándo tocaría algún punto del LiDAR. Si $t_c$ es ese tiempo, $t_p=0{,}6$~s el umbral de parada y $t_h=1{,}5$~s el horizonte, la velocidad se multiplica por
+\begin{equation}
+k(t_c)=\begin{cases}1 & t_c>t_h\\[2pt] \max\left(0{,}3,\ \dfrac{t_c-t_p}{t_h-t_p}\right) & t_p<t_c\le t_h\\[8pt] 0 & t_c\le t_p\end{cases}
+\end{equation}
+En el último caso todavía se permite girar si el giro cabe, porque un robot que no puede ni avanzar ni girar se queda encerrado.
+
+\subsection{Misiones huérfanas}
+En Nav2, una misión se descompone en acciones hijas. Durante la inyección de fallos se comprobó que, si el controlador se bloquea unos segundos y se recupera, la misión termina con error pero su acción hija continúa: el robot sigue andando hacia un destino que ya nadie ha pedido. \cod{motion\_gate} vigila ahora qué misiones están vivas. Cuando termina la última, cancela las acciones hijas y rechaza cualquier velocidad hasta que cesan las órdenes o comienza otra misión.
+
+\section{Misiones que se pueden interrumpir}
+Una parada no debe hacer perder el destino. Los nodos que envían objetivos a Nav2 los cancelan cuando el propietario del movimiento deja de ser \cod{auto} y los reenvían cuando vuelve a serlo. El tiempo de espera no cuenta para el límite de la misión. Si la persona pulsa C, el decorador \cod{CancelGuard} termina el árbol completo y el robot vuelve a escuchar.
+
+\section{Navegación en interiores}\label{sec:interior}
+Nav2 trabaja con dos mapas de costes de 5~cm por celda. El global combina el plano de la vivienda con lo que detecta el LiDAR y sirve para planificar; el local solo contiene lo cercano y sirve para esquivar. Alrededor de cada obstáculo se añade un coste que decrece con la distancia, de manera que el robot prefiere pasar por el centro de los espacios.
+
+El seguimiento de la ruta se reparte entre dos controladores. Si la ruta empieza a más de 45° del rumbo actual, el robot gira primero sobre sí mismo hacia ella; después DWB genera la marcha. Al llegar, el primero de ellos se ocupa también de la orientación final. Con una persona al lado, un giro en el sitio es además más predecible que una curva cerrada.
+
+\subsection{Distinguir el suelo de los obstáculos}\label{sec:suelo}
+Un robot con ruedas mantiene el LiDAR horizontal. Un cuadrúpedo cabecea y se balancea con cada paso, y una inclinación de solo 1° eleva 14~cm un punto del suelo situado a 8~m. Con un umbral de altura fijo, el suelo lejano aparece como una pared.
+
+El nodo \cod{cloud\_to\_scan} lo resuelve estimando el suelo en cada barrido. Divide el entorno en 24 sectores y anillos de medio metro, toma el punto más bajo de cada anillo y ajusta por sector una recta
+\begin{equation}
+\hat z(r)=a\,r+b,
+\end{equation}
+descartando los anillos que se alejan de ella, como los que contienen un bordillo o una caja. La pendiente $a$ absorbe la inclinación de ese instante. Solo cuenta como obstáculo lo que sobresale más de 12~cm sobre esa recta, con un margen que crece 1~cm por metro, y que además recibe al menos tres impactos próximos. También se eliminan los puntos del propio robot.
+
+El resultado es un barrido con la distancia al obstáculo más cercano cada medio grado. Nav2 lo usa para marcar obstáculos y para borrar los que ya no están, y el mismo barrido sirve para localizarse en el robot real. La contrapartida es que ignora los objetos de menos de 12~cm y no detecta huecos ni escalones descendentes.
+
+\subsection{Velocidad}
+La velocidad máxima es de 0,6~m/s. Es inferior al paso habitual de una persona, una elección prudente para un sistema sin validar con usuarios.
+
+\section{Modo pseudo-guiado}\label{sec:guiado}
+La persona mantiene el joystick en una dirección y el robot busca cómo avanzar hacia ella. Al empezar, la dirección se convierte en un rumbo fijo; si se midiera siempre respecto al robot, mantener \enquote{izquierda} lo haría girar sin fin.
+
+Sobre el mapa de costes local se elige el punto libre más avanzado que no se desvíe más de 45° y se envía a Nav2 como objetivo corto, que se renueva mientras dura la indicación. Si el robot ha quedado tan cerca de un obstáculo que ese cono está cerrado, puede dar un paso corto casi lateral, de hasta 75° y un máximo de 1,2~m por obstáculo. Si tampoco basta, avisa de que no hay paso.
+
+Si aparece un obstáculo en el camino ya elegido, el robot no espera a la siguiente renovación. Frena antes que en una misión normal, porque aquí es la persona quien decide el rumbo, busca al momento otro paso y lo anuncia: \enquote{Obstáculo. Lo rodeamos por la izquierda}.
+
+Con este esquema se reutiliza todo el control local: esquivar una papelera funciona igual en los dos modos. Al soltar, el robot se detiene. La velocidad máxima en este modo es de 0,4~m/s.
+
+\section{Guiado en exteriores}
+\begin{enumerate}
+\item La dirección se convierte en coordenadas con Nominatim.
+\item OSRM calcula una ruta peatonal.
+\item Un generador propio crea un mapa de costes por tramo a partir de OpenStreetMap y la ortofoto PNOA del IGN (figura~\ref{fig:mapa}).
+\item El servidor de rutas carga cada mapa y avanza punto a punto con Nav2.
+\end{enumerate}
+\begin{figure}[htbp]\centering
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{figuras/satellite.jpg}\caption{Ortofoto}\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{figuras/hybrid_overlay.jpg}\caption{Clasificación}\end{subfigure}
+\caption{Mapa exterior. Verde: caminos de OSM. Naranja: candidatos obtenidos de la imagen. Morado: caminos dudosos. Negro: obstáculos. Ortofoto PNOA: IGN/CNIG; datos: colaboradores de OpenStreetMap.}\label{fig:mapa}
+\end{figure}
+
+Un solo mapa para toda la ruta consumiría mucha memoria, y su resolución sería peor. Con mapas por tramos, el robot cambia de uno a otro al acercarse a cada punto intermedio. Cada mapa cubre los dos puntos siguientes con un 15\,\% de margen, de modo que siempre hay solape.
+
+La clasificación de la ortofoto es una heurística de color. No detecta bordillos ni garantiza que una zona gris sea transitable, por lo que el LiDAR sigue siendo necesario. La posición procede de la fusión de odometría, medida inercial y GPS.
+
+\section{Avisos durante la marcha}\label{sec:avisos}
+Una persona vidente anticipa los giros. Quien no ve los descubre cuando el robot ya ha girado, salvo que se le avise. El nodo \cod{route\_announcer} analiza la ruta planificada y habla en tres casos:
+\begin{itemize}
+\item \textbf{Giros}: calcula el rumbo de la ruta en ventanas de un metro. Un cambio de al menos 40° se anuncia antes (\enquote{En 2 metros giramos a la izquierda}) y al llegar (\enquote{Giramos a la izquierda}).
+\item \textbf{Distancia}: al cruzar 200, 100, 50, 20, 10 y 5~m restantes. En exterior se usa la distancia de la ruta completa, no la del tramo actual.
+\item \textbf{Obstáculos}: si el freno mantiene el robot parado más de 1,5~s, y de nuevo cuando el camino queda libre.
+\end{itemize}
+Hablar demasiado también es un problema, porque tapa los sonidos con los que la persona se orienta. Por eso hay una separación mínima de 2,5~s entre avisos de ruta, no se repite un mismo suceso aunque la ruta se recalcule cada segundo, y en modo pseudo-guiado solo se anuncian obstáculos.
+
+\section{Búsqueda de objetos}\label{sec:busqueda}
+El nombre pronunciado se traduce a una clase del detector mediante una lista de sinónimos: \enquote{sillón} y \enquote{sofá} son la misma clase. Cada detección se combina con la profundidad, o con el LiDAR si no la hay, para obtener una posición 3D que se publica como transformada. Se exigen tres detecciones coherentes antes de aceptarla, porque una sola podría ser un error.
+
+\subsection{Dónde mirar}
+Si el objeto no está a la vista, el robot gira sobre sí mismo. Si tampoco aparece, elige otro punto desde el que mirar. Para cada celda alcanzable $p$ se calcula
+\begin{equation}\label{eq:vista}
+ s(p)=\frac{A(p)}{d(p)+12},
+\end{equation}
+donde $A(p)$ es el área en m\textsuperscript{2} que se vería por primera vez desde $p$ y $d(p)$ la distancia en metros. La constante refleja que mirar alrededor cuesta un tiempo comparable a caminar unos 12~m, de modo que se prefieren pocos puntos buenos a muchos cercanos.
+
+\subsection{Dónde colocarse}
+Llegar \enquote{a la silla} significa detenerse delante, con espacio y mirando hacia ella. El nodo \cod{GetObjectApproach} prueba posiciones alrededor del objeto, empieza por el lado del robot y elige la más cercana que cumple dos condiciones: ningún obstáculo dentro del radio del robot y un coste moderado en su centro. Al llegar repite la medida, porque de cerca es más precisa, y corrige la posición final. La figura~\ref{fig:arbol} muestra el árbol que lo coordina.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[level distance=13mm,sibling distance=36mm,edge from parent/.style={draw=tinta},every node/.style={caja,font=\scriptsize,minimum height=6mm},
+ level 2/.style={sibling distance=26mm},level 3/.style={sibling distance=27mm}]
+\node {Secuencia: guiar al objeto}
+ child {node {Alternativas: encontrar}
+  child {node {Mirar\\alrededor}}
+  child {node {Secuencia ($\times$6)}
+   child {node {Elegir\\mejor vista}}
+   child {node {Ir allí}}
+   child {node {Mirar\\alrededor}}}}
+ child {node[xshift=14mm] {Ir al\\objeto}}
+ child {node[xshift=8mm] {Medir de cerca\\y corregir}}
+ child {node {Avisar\\de la llegada}};
+\end{tikzpicture}
+\caption{Árbol de búsqueda y guiado hasta un objeto, simplificado.}\label{fig:arbol}
+\end{figure}
+
+\section{Tiempo real y tiempo simulado}\label{sec:tiempo}
+Isaac Sim avanzó en las pruebas completas a alrededor de un tercio del tiempo real. Un nodo que mida sus esperas con el reloj del ordenador creería que el LiDAR ha dejado de funcionar cuando solo va más despacio. Al revés, el robot real no debe usar la hora del sistema, porque puede saltar al sincronizarse por red.
+
+Todos los nodos obtienen el tiempo de una misma función. En simulación devuelve el tiempo simulado y en el robot un contador monótono, inmune a los cambios de hora. El mismo código sirve en los dos casos.

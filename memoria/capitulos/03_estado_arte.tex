@@ -1,0 +1,60 @@
+\chapter{Estado del arte}\label{cap:arte}
+Este capítulo repasa los trabajos en los que se apoya Nico. Empieza por los robots guía y las ayudas en los cruces, que son su referencia directa, y sigue con las técnicas de navegación, coordinación, percepción e interpretación del lenguaje que utiliza.
+
+\section{Robots guía}
+CaBot~\cite{guerreiro2019cabot} es un robot con forma de maleta que guía a personas ciegas y esquiva obstáculos. Su aspecto tiene una ventaja social: pasa inadvertido en un aeropuerto. Se evaluó con diez participantes ciegos, lo que lo convierte en una de las referencias mejor contrastadas. Al desplazarse sobre ruedas, su entorno natural son los suelos lisos.
+
+Xiao et al.~\cite{xiao2021guide} emplean un cuadrúpedo Mini Cheetah unido a la persona mediante una correa. Su aportación es un modelo híbrido que distingue si la correa va tensa o floja y planifica en consecuencia, de forma que el robot puede atravesar pasos estrechos con la persona detrás.
+
+Los dos trabajos se centran en el movimiento conjunto de robot y persona. Nico pone el acento en otro aspecto: integrar en un mismo sistema la petición por voz, la ruta exterior, la búsqueda de objetos y la decisión compartida en los cruces. En cambio, este trabajo no estudia la interacción física con la correa ni incluye pruebas con usuarios. La tabla~\ref{tab:comparativa} resume las diferencias.
+
+\begin{table}[htbp]\centering\small
+\caption{Comparación cualitativa con los dos robots guía de referencia, según lo que describe cada publicación. Un guion indica que el aspecto no es objeto del trabajo citado.}\label{tab:comparativa}
+\begin{tabularx}{\textwidth}{Xccc}\toprule
+Aspecto & CaBot~\cite{guerreiro2019cabot} & Xiao et al.~\cite{xiao2021guide} & Nico\\\midrule
+Plataforma & Ruedas & Cuadrúpedo & Cuadrúpedo\\
+Robot físico & Sí & Sí & Preparado, sin ensayar\\
+Pruebas con personas ciegas & Sí & -- & No\\
+Interacción física modelada & -- & Correa & No\\
+Destino por voz en lenguaje libre & -- & -- & Sí\\
+Búsqueda de objetos & -- & -- & Sí\\
+Ayuda en cruces & -- & -- & Sí, en simulación\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Ayuda en los cruces}
+Orientar a una persona ciega en un cruce es un problema anterior a los robots guía. Crosswatch~\cite{ivanchenko2008crosswatch} utilizaba ya en 2008 la cámara de un teléfono para localizar el paso y ayudar a alinearse con él. Con las redes convolucionales, LYTNet~\cite{yu2019lytnet} reconoce a la vez el color del semáforo peatonal y la dirección del paso de cebra en tiempo real sobre un dispositivo móvil.
+
+Estos sistemas responden a \enquote{¿qué color tiene el semáforo?} y \enquote{¿hacia dónde está el paso?}, pero no a \enquote{¿viene algún coche?}. Un robot puede añadir esa tercera pregunta porque lleva sensores hacia los lados y puede moverse para mirar. El capítulo~\ref{cap:cruces} muestra que responderla con garantías es mucho más difícil que las otras dos.
+
+\section{Navegación autónoma}
+ROS~2~\cite{macenski2022ros2} es la base de comunicaciones del sistema. Los programas se dividen en nodos que intercambian mensajes por temas, servicios y acciones. Nav2~\cite{macenski2020marathon} añade planificación global, control local, mapas de costes y recuperación ante fallos, todo coordinado con un árbol de comportamiento.
+
+El control local usado aquí es DWB, la implementación en Nav2 del método de la ventana dinámica~\cite{fox1997dwa}. En cada ciclo simula varias velocidades alcanzables a corto plazo, puntúa las trayectorias resultantes y elige la mejor. Lo precede \cod{RotationShimController}, un controlador de Nav2 que primero orienta el robot hacia la ruta girando sobre sí mismo.
+
+Para navegar hay que saber dónde se está. En interiores es habitual la localización de Monte Carlo~\cite{fox1999mcl}, que mantiene muchas hipótesis de posición y las contrasta con un mapa. El mapa se puede construir con herramientas como SLAM Toolbox~\cite{macenski2021slam}. En exteriores, la posición se obtiene fusionando odometría, medida inercial y GPS con filtros de Kalman extendidos~\cite{moore2014localization}.
+
+\section{Coordinación de conductas}
+Una máquina de estados describe bien un comportamiento pequeño, pero el número de transiciones crece deprisa cuando hay que contemplar fallos e interrupciones. Los árboles de comportamiento~\cite{colledanchise2018bt} organizan la lógica en nodos reutilizables que devuelven éxito, fracaso o \enquote{en curso}. Componer conductas o añadir una alternativa ante un fallo consiste en añadir una rama.
+
+Nico combina ambos enfoques: una máquina de estados pequeña elige la misión y un árbol la ejecuta.
+
+\section{Búsqueda y exploración}
+Encontrar un objeto que no está a la vista exige decidir hacia dónde moverse. La exploración por fronteras~\cite{yamauchi1997frontier} dirige el robot al límite entre lo conocido y lo desconocido. Los métodos de \enquote{siguiente mejor vista} generalizan la idea y puntúan cada posición por la información que aportaría. Nico sigue este segundo enfoque con una diferencia: el mapa ya se conoce y lo que falta por descubrir es qué hay a la altura de los objetos.
+
+\section{Detección de objetos}
+Los detectores de una etapa, iniciados con YOLO~\cite{redmon2016yolo}, localizan objetos en tiempo real con una sola pasada de la red. La mayoría se entrena con las 80 clases de COCO~\cite{lin2014coco}, que incluye sillas, bancos o coches, pero no puertas. YOLO-World~\cite{cheng2024yoloworld} admite clases descritas con texto, y aquí se usa para cubrir esa ausencia.
+
+Un detector entrenado con fotografías tomadas por personas no ve el mundo como un robot de 40~cm de altura con una cámara gran angular. Esta diferencia entre los datos de entrenamiento y los de uso aparece varias veces en los resultados.
+
+\section{Lenguaje natural}
+Whisper~\cite{radford2022whisper} transcribe voz en decenas de idiomas con buena tolerancia al ruido. Para interpretar el texto, los modelos de lenguaje evitan definir una gramática cerrada: la persona puede decir \enquote{llévame a la cocina} o \enquote{vamos a la cocina, que tengo hambre}. Modelos pequeños como Qwen2.5~\cite{qwen2024} caben en un equipo portátil, lo que evita enviar la voz a servidores externos.
+
+La contrapartida es que un modelo de lenguaje puede inventar. Nico limita su papel a rellenar tres campos con valores acotados y no le permite ordenar movimientos.
+
+\section{Simulación y paso a la realidad}
+Isaac Sim ofrece simulación física y sensores con trazado de rayos, e Isaac Lab~\cite{mittal2023orbit} facilita la experimentación con robots con patas. Simular permite repetir situaciones peligrosas, como un coche que se acerca, sin riesgo para nadie.
+
+Lo que funciona en simulación puede fallar en la realidad. Una respuesta habitual es la aleatorización de dominio~\cite{tobin2017domain}, que varía el aspecto del entorno simulado para que el real parezca una variante más. En este trabajo se varían posiciones, obstáculos y tráfico, y las redes de visión se evalúan además con fotografías reales.
+
+\section{Confianza en la automatización}
+Parasuraman y Riley~\cite{parasuraman1997} distinguen entre usar mal un sistema automático por exceso de confianza y dejar de usarlo por falta de ella. En un robot guía, el primer caso es el peligroso. Por eso Nico no dice \enquote{es seguro cruzar}, sino lo que ha observado, y pide a la persona que decida.

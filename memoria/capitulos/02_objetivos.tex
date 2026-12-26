@@ -1,0 +1,50 @@
+\chapter{Objetivos y metodología}\label{cap:objetivos}
+\section{Objetivo general}
+Diseñar, implementar y evaluar en simulación un robot cuadrúpedo capaz de guiar a una persona ciega en interiores y exteriores, con interacción por voz y un mando de una sola mano, y dejar el sistema preparado para su prueba en el robot físico.
+
+\section{Objetivos específicos}
+\begin{enumerate}[label=\textbf{O\arabic*}]
+\item Interpretar peticiones de voz y convertirlas en misiones de guiado, búsqueda o reconocimiento.
+\item Navegar hasta lugares conocidos en interiores y hasta direcciones postales en exteriores.
+\item Ofrecer un modo pseudo-guiado en el que la persona marca la dirección y el robot esquiva.
+\item Localizar objetos cotidianos y guiar hasta ellos.
+\item Detectar cruces, evaluar semáforo y tráfico, y pedir confirmación antes de cruzar.
+\item Garantizar una parada de emergencia independiente del resto del software de navegación.
+\item Informar durante la marcha de giros, obstáculos y distancia restante.
+\item Medir el comportamiento del sistema, también cuando fallan sus componentes.
+\end{enumerate}
+
+\section{Requisitos}
+Los objetivos se concretan en los requisitos de la tabla~\ref{tab:requisitos}. Cada uno tiene una prueba asociada, de modo que se pueda decir si se cumple o no.
+
+\begin{table}[htbp]\centering\small
+\caption{Requisitos del sistema y sección en la que se evalúan.}\label{tab:requisitos}
+\begin{tabularx}{\textwidth}{lXl}\toprule
+Id. & Requisito & Evaluación\\\midrule
+R1 & La parada detiene el robot y solo se reanuda con otro botón & \ref{sec:res-parada}\\
+R2 & Perder el mando, un sensor o un nodo de control detiene el robot & \ref{sec:res-fallos}\\
+R3 & Sin dirección en el joystick, el modo pseudo-guiado no se mueve & \ref{sec:res-guiado}\\
+R4 & Una misión interrumpida continúa en el mismo punto & \ref{sec:res-exterior}\\
+R5 & Un objeto que no está a la vista se busca desplazándose & \ref{sec:res-objetos}\\
+R6 & No se cruza sin confirmación ni con peligro detectado & \ref{sec:res-cruces}\\
+R7 & La percepción se ejecuta en CPU en el equipo de desarrollo & \ref{sec:res-vision}\\
+R8 & La petición de voz se traduce en la acción y el destino correctos & \ref{sec:res-voz}\\
+R9 & Cancelar una misión detiene el robot de forma definitiva & \ref{sec:res-fallos}\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Metodología}
+Se ha seguido un desarrollo iterativo e incremental. Cada función recorre el mismo camino: se separa la lógica de decisión del código de ROS~2, se prueba aislada, se conecta al sistema real frente a un robot simulado sencillo y, por último, se ejecuta en Isaac Sim con física y sensores simulados (figura~\ref{fig:niveles}). Subir de nivel cuesta más tiempo por prueba, pero revela fallos distintos: varios de los errores que se describen en la sección~\ref{sec:lecciones} solo aparecieron en el último nivel.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[caja,minimum width=45mm] (a) {\textbf{Pruebas unitarias}\\lógica sin ROS\\milisegundos};
+\node[caja,minimum width=45mm,right=of a] (b) {\textbf{Bucle cerrado}\\Nav2 y nodos reales,\\robot cinemático\\un minuto};
+\node[caja,minimum width=45mm,right=of b] (c) {\textbf{Isaac Sim}\\física, cámara, profundidad\\y LiDAR simulados\\varios minutos};
+\draw[flecha] (a)--(b);\draw[flecha] (b)--(c);
+\end{tikzpicture}
+\caption{Niveles de prueba. Cada función pasa por los tres antes de darse por válida.}\label{fig:niveles}
+\end{figure}
+
+Todos los cambios se anotan en un registro de desarrollo con su fecha, el motivo y la prueba que los respalda. Los datos de los experimentos se guardan en ficheros, y las gráficas de esta memoria se generan a partir de ellos con un programa, de forma que se pueden reproducir.
+
+\pendiente{añadir la planificación temporal (diagrama de Gantt) y las horas dedicadas}

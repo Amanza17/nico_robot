@@ -1,0 +1,48 @@
+\chapter{Paso al robot real}\label{cap:real}
+Las pruebas de esta memoria son simuladas, pero el sistema está pensado para ejecutarse en un Go2 físico. Este capítulo recoge qué cambia, qué se ha preparado y en qué orden conviene probarlo.
+
+\section{Diferencias entre la simulación y el robot}
+La tabla~\ref{tab:simreal} compara cada interfaz. La estrategia ha sido mantener idéntica toda la lógica y sustituir solo los extremos.
+
+\begin{table}[htbp]\centering\small\caption{Interfaces en simulación y en el robot físico.}\label{tab:simreal}
+\begin{tabularx}{\textwidth}{lXX}\toprule Elemento & Isaac Sim & Go2 real\\\midrule
+Movimiento & Generador de marcha propio & Controlador del fabricante, a través de su driver\\
+Posición en interior & Posición exacta del simulador & Estimada con AMCL o SLAM\\
+Reloj & \cod{/clock}, más lento que el real & Contador monótono\\
+LiDAR & \cod{/go2/lidar/points} & \cod{/pointcloud}, montado bajo la cabeza e inclinado\\
+Cámara & RGB y profundidad ideales & Cámara de profundidad añadida, con calibración y ruido\\
+Inclinación del cuerpo & Temas del generador de marcha & Servicio \cod{/euler} del driver\\
+Anillo & Opcional & Obligatorio para moverse\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{La posición deja de ser gratis}
+La diferencia más importante es la localización. El simulador publica la posición exacta del robot, mientras que en la realidad hay que estimarla. Un nodo convierte la nube de puntos en un barrido láser horizontal: conserva el punto más cercano de cada grado dentro de una franja de altura. Con ese barrido, SLAM Toolbox~\cite{macenski2021slam} construye el mapa la primera vez y AMCL~\cite{fox1999mcl} localiza al robot en los usos posteriores. La odometría de un robot con patas resbala más que la de uno con ruedas, y los parámetros de ruido parten de valores mayores que los habituales. Habrá que ajustarlos con datos reales.
+
+\section{Seguridad en el driver}
+Al revisar el driver público del Go2 se encontraron tres problemas que en simulación no se ven:
+\begin{itemize}
+\item \textbf{No vigilaba las órdenes.} Si el programa que envía velocidades se cerraba con el robot en marcha, el driver no pedía parar. Se ha añadido un temporizador que envía la orden de detención si pasa 0,5~s sin recibir velocidad. En una prueba con un robot ficticio actuó a los 0,52~s, y no envió órdenes innecesarias con el robot parado.
+\item \textbf{Publicaba la odometría una sola vez}, lo que impedía estimar la velocidad. Ahora la publica con cada medida.
+\item \textbf{No arrancaba sin un paquete opcional.} Se ha hecho prescindible.
+\end{itemize}
+La parada queda así protegida en tres niveles: el anillo, \cod{motion\_gate} y el driver. Ninguno sustituye al mando del fabricante, que otra persona debe tener en la mano durante los ensayos.
+
+\section{Plan de ensayos}\label{sec:plan}
+La tabla~\ref{tab:plan} propone un orden creciente de riesgo. No se pasa a una fase sin cumplir el criterio de la anterior.
+
+\begin{table}[htbp]\centering\small\caption{Plan de ensayos con el robot físico.}\label{tab:plan}
+\begin{tabularx}{\textwidth}{c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule Fase & Condiciones & Prueba & Criterio para continuar\\\midrule
+1 & Robot suspendido o tumbado & Sensores, marcos de referencia y botones & Las distancias medidas coinciden con las reales\\
+2 & Suspendido & Cortar cada nodo con velocidad enviada & Parada en todos los casos\\
+3 & Sala vacía, 0,2 m/s & 20 paradas con el anillo y con el mando & 20 de 20; medir tiempo y distancia\\
+4 & Sala vacía & Calibrar velocidad pedida y real & Error menor del 10\,\%\\
+5 & Interior con mapa & 10 trayectos y 10 búsquedas & Sin contactos\\
+6 & Interior, persona con los ojos tapados y acompañante & Avisos y modo pseudo-guiado & La persona entiende cada parada\\
+7 & Exterior cerrado al tráfico & Ruta con GPS & Sin salirse del camino\\
+8 & Calle sin tráfico, nunca con una persona ciega & Percepción del cruce, sin cruzar & Registrar aciertos y fallos\\\bottomrule
+\end{tabularx}\end{table}
+
+Las mismas métricas del capítulo~\ref{cap:resultados} permitirán comparar. Conviene grabar los sensores de todas las sesiones: las imágenes reales a la altura del robot son justo los datos que faltan para mejorar los detectores.
+
+\section{Lo que cabe esperar}
+Algunos resultados empeorarán. La inercia y el retardo de la comunicación inalámbrica alargarán la parada. El ruido de la profundidad afectará a la posición de los objetos. La luz solar directa dificultará leer los semáforos. Por eso los umbrales de seguridad son parámetros, y su valor definitivo debe salir de las fases 2 a 4.

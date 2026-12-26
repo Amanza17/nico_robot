@@ -1,0 +1,62 @@
+\chapter{Manual de uso}\label{cap:manual}
+\section{Preparación}
+En cada terminal hay que cargar ROS~2 y el espacio de trabajo. La última línea evita perder nubes de puntos grandes.
+\begin{lstlisting}
+source /opt/ros/jazzy/setup.bash
+source ~/Desktop/tfg/ros2_ws/install/setup.bash
+export FASTRTPS_DEFAULT_PROFILES_FILE=~/Desktop/tfg/ros2_ws/src/robot_nico/config/fastdds_big_clouds.xml
+\end{lstlisting}
+
+\section{Interior}
+\begin{lstlisting}
+ros2 launch robot_nico supervised_navigation.launch.py
+ros2 launch robot_nico object_perception.launch.py
+ros2 run robot_nico robot_nico_main
+\end{lstlisting}
+
+\section{Exterior}
+Antes hay que arrancar Isaac Sim, OSRM, el generador de mapas y los servicios de voz.
+\begin{lstlisting}
+ros2 launch robot_nico robot_nico_outdoor.launch.py city:=Fuenlabrada
+\end{lstlisting}
+
+\section{Uso del anillo}
+\begin{table}[htbp]\centering\small\caption{Qué hace cada control según la situación.}
+\begin{tabularx}{\textwidth}{lXX}\toprule Control & Durante una misión & Parado o en un cruce\\\midrule
+Círculo, \emph{back} & Para el robot & Mantiene la parada\\
+A & -- & Reanuda la marcha o confirma el cruce\\
+B & Pasa a modo pseudo-guiado & Cambia de modo\\
+C & Cancela el destino & Cancela y permite alejarse del cruce\\
+D & Dice qué está haciendo & Explica por qué está parado\\
+Joystick & Sin efecto en modo automático & Marca la dirección en modo pseudo-guiado\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Misiones grabadas en Isaac Sim}
+Cada orden abre la escena sin ventana, ejecuta la misión y guarda el vídeo y los datos.
+\begin{lstlisting}
+cd ~/Desktop/tfg/isaac_sim/nico_sim
+python3 isaac_mission.py silla SALIDA --object "una silla"
+python3 isaac_mission.py guiado SALIDA --guided '[["up", 8], ["left", 5], ["stop", 2]]'
+python3 isaac_mission.py cruce SALIDA --street calle_ejemplo.json --limit 200 --wall 1100
+\end{lstlisting}
+
+\section{Pruebas}
+\begin{lstlisting}
+cd ~/Desktop/tfg/ros2_ws/src/robot_nico/tests
+python3 test_motion_core.py
+python3 test_crossing_core.py
+ROS_DOMAIN_ID=60 python3 check_closed_loop.py estop
+ROS_DOMAIN_ID=61 python3 check_outdoor_mission.py
+ROS_DOMAIN_ID=62 python3 repeat_closed_loop.py faults fallos.json 10
+python3 montecarlo_crossing.py 400
+\end{lstlisting}
+
+\section{Problemas frecuentes}
+\begin{table}[htbp]\centering\small\caption{Diagnóstico rápido.}
+\begin{tabularx}{\textwidth}{XX}\toprule Síntoma & Causa habitual\\\midrule
+El robot no se mueve y D dice que faltan datos del LiDAR & Falta cargar el perfil de comunicación, o el sensor está apagado\\
+El robot simulado se cae al empezar & No está en marcha el controlador de la marcha\\
+Nav2 cancela la misión sin motivo aparente & CPU saturada por otros programas\\
+\enquote{No recibo bien los sensores} en un cruce & La cámara o su calibración no publican\\
+El robot no responde al anillo & El anillo se ha dormido: pulsar un botón y después A\\\bottomrule
+\end{tabularx}\end{table}

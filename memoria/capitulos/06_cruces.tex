@@ -1,0 +1,131 @@
+\chapter{Ayuda en los cruces}\label{cap:cruces}
+Cruzar es la tarea con más riesgo de todas las que aborda este trabajo. Este capítulo explica qué observa el robot, cómo decide y, sobre todo, cuándo se niega.
+
+\section{Principio}
+El robot no decide cruzar. Reúne indicios, informa y espera la confirmación. La ausencia de una detección no se interpreta como ausencia de peligro: que la cámara no muestre coches puede significar que no hay ninguno o que están demasiado lejos para verlos.
+
+De ahí sale una asimetría que recorre el diseño. Un solo indicio de peligro basta para esperar, pero para ofrecer el cruce hacen falta todos los indicios favorables a la vez y durante un tiempo.
+
+\section{Percepción}
+\subsection{Paso de cebra}
+Una red pública detecta el paso en la imagen. Suponiendo que el suelo es plano, la altura del borde inferior en la imagen permite calcular a qué distancia está. Para un píxel cuyo rayo tiene dirección $\mathbf{r}$ en el mundo y una cámara situada en $\mathbf{c}$ sobre un suelo de altura $z_0$, el punto observado es
+\begin{equation}
+\mathbf{x}=\mathbf{c}+\frac{z_0-c_z}{r_z}\,\mathbf{r},\qquad r_z<0 .
+\end{equation}
+El paso se da por confirmado con tres detecciones separadas menos de un segundo.
+
+\subsection{Semáforo peatonal}\label{sec:semaforo}
+Se reentrenó un detector YOLO11s durante diez épocas con un conjunto público de semáforos peatonales de Brasil~\cite{semaforo2}, con 1430 imágenes de entrenamiento, 408 de validación y 211 de prueba. En validación alcanzó un mAP50 de 0,883, con una precisión de 0,842 y una exhaustividad de 0,867. La figura~\ref{fig:entrenamiento} muestra la evolución.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figuras/entrenamiento.pdf}
+\caption{Entrenamiento del detector de semáforos.}\label{fig:entrenamiento}
+\end{figure}
+
+Al probarlo en la simulación completa apareció un problema que las métricas anteriores no mostraban. Una cámara gran angular ve los laterales, pero reparte sus píxeles: un semáforo al otro lado de la calle ocupa entre 20 y 45~píxeles, mucho menos que en las fotografías de entrenamiento, y el detector no lo encontraba. La solución trabaja en etapas (figura~\ref{fig:etapas}):
+\begin{enumerate}
+\item Se analiza la imagen completa.
+\item Si no hay resultado, se amplía la zona donde la red de pasos de cebra, que también reconoce semáforos, ha visto uno. La zona mide ocho veces la lámpara y se escala a 640~píxeles.
+\item Con el robot parado en el cruce, se recorre además la franja del horizonte por zonas, cuatro por imagen. Cuando una muestra un semáforo, se empieza por ella en las imágenes siguientes.
+\end{enumerate}
+El color solo se acepta tras tres lecturas iguales consecutivas.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figuras/etapas_semaforo.jpg}
+\caption{Lectura del semáforo en etapas. Izquierda: la imagen completa, con el semáforo localizado. Derecha: la zona ampliada, en la que se reconoce el color.}\label{fig:etapas}
+\end{figure}
+
+\subsection{Vehículos}
+Un detector entrenado con COCO localiza coches, motos, autobuses, camiones y bicicletas. Su distancia se estima por el tamaño aparente. Un seguimiento por vecino más próximo enlaza las detecciones y ajusta una velocidad por mínimos cuadrados durante 1,5~s. El LiDAR añade objetos rápidos aunque no se sepa qué son.
+
+Los objetos lejanos vistos por el LiDAR cambian de forma de un barrido a otro y pueden parecer veloces. Por eso solo se aceptan si su recorrido se ajusta a una línea recta, con un error menor del 10\,\% de lo avanzado.
+
+Existe un segundo indicio que no depende de la distancia. Si la altura aparente $h$ de un vehículo crece a un ritmo $\dot h$, el tiempo hasta el contacto es aproximadamente $h/\dot h$. Un coche que crece deprisa es un peligro aunque su distancia esté mal estimada.
+
+\section{Decisión}
+La figura~\ref{fig:fsm} muestra las fases del cruce.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=17mm and 23mm]
+\node[caja] (l) {Vía libre};\node[caja,right=of l] (i) {Inspección};\node[caja,right=of i] (e) {Espera};
+\node[caja,below=of e] (p) {Preparado};\node[caja,below=of i] (c) {Cruzando};
+\draw[flecha] (l)--node[rotulo,above]{paso a\\$\leq$1,5 m} (i);\draw[flecha] (i)--node[rotulo,above]{barrido\\terminado} (e);
+\draw[flecha] (e) to[bend left=22] node[rotulo,right]{todo\\correcto} (p);\draw[flecha] (p) to[bend left=22] node[rotulo,left]{algo\\cambia} (e);
+\draw[flecha] (p)--node[rotulo,below]{pulsa A} (c);\draw[flecha] (c)--node[rotulo,below left]{otro lado} (l);
+\draw[flecha] (c)--node[rotulo,left=9pt,pos=.5]{peligro aún\\en la acera} (e);
+\end{tikzpicture}\caption{Fases del cruce.}\label{fig:fsm}\end{figure}
+
+Al detectar un paso a menos de 1,5~m, el robot se detiene e inclina el cuerpo para mirar a los lados. Después espera. Para llegar a \enquote{preparado} deben cumplirse a la vez estas condiciones:
+\begin{itemize}
+\item Si hay semáforo, está en verde fijo. Se acaba de ver el cambio desde el rojo o se ha observado 3~s seguidos sin que parpadee.
+\item Si hay un semáforo cuyo color no se distingue, se espera.
+\item Si no hay semáforo, un coche se ha detenido para ceder el paso, o el alcance de la visión basta para ver llegar a cualquiera (sección~\ref{sec:alcance}).
+\item Han pasado 3~s sin vehículos en el paso ni con trayectoria hacia él.
+\item La cámara cubre al menos 55° a cada lado.
+\end{itemize}
+\subsection{El modo paso de cebra}\label{sec:modo-cebra}
+Estas condiciones se comprueban en un árbol de comportamiento propio, \cod{CrosswalkMode}, separado de la navegación. Al detectar un cruce, el nodo \cod{CrosswalkInterrupt} pausa la misión y entra en ese modo; al llegar al otro lado, la misión continúa en el mismo punto de la ruta. No se cancela, porque habría que volver a generar los mapas. La figura~\ref{fig:arbol-cruce} resume el árbol.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=5mm and 9mm,every node/.append style={font=\footnotesize}]
+\node[caja] (r) {CrosswalkInterrupt};
+\node[caja,below left=8mm and 12mm of r] (n) {Ruta exterior\\(en pausa)};
+\node[caja,below right=8mm and 12mm of r] (m) {Modo paso de cebra};
+\node[caja,below left=8mm and 24mm of m] (a) {Mirar a\\los lados};
+\node[caja,right=of a] (b) {Leer\\medidas};
+\node[caja,right=of b] (c) {Comparar\\una a una};
+\node[caja,right=of c] (d) {Ofrecer\\y esperar A};
+\node[caja,right=of d] (e) {Cruzar};
+\node[caja,below=8mm of c] (k) {Quedarse en la acera\\y decir el motivo};
+\draw[flecha] (r)--(n);\draw[flecha] (r)--(m);
+\foreach \x in {a,b,c,d,e} \draw[flecha] (m)--(\x.north);
+\draw[flecha] (c)--node[rotulo,right]{alguna falla} (k);
+\end{tikzpicture}\caption{Interrupción de la ruta y modo paso de cebra. La lectura y las comparaciones se repiten hasta que la persona confirma.}\label{fig:arbol-cruce}\end{figure}
+
+Cada comparación es una fila del árbol, con su umbral a la vista y su mensaje de voz. Si una falla, el árbol retira el ofrecimiento y explica el motivo. Así, la regla se puede leer y modificar sin tocar el código.
+
+La decisión y la seguridad quedan separadas. El supervisor detiene al robot, mide y puede vetar al árbol si hay un rojo, un parpadeo o un vehículo, pero nunca permite más que él. Si el árbol deja de responder durante un segundo, el supervisor aplica las mismas reglas por su cuenta. También lo hace en el modo pseudo-guiado, donde no hay una ruta que interrumpir.
+
+\subsection{Verde fijo y verde intermitente}\label{sec:verde}
+Una versión anterior medía un verde completo antes de ofrecer el cruce, y obligaba a esperar un ciclo entero. La regla actual es la que aplica cualquier peatón: con verde fijo se puede empezar, y con verde intermitente ya no. Para una persona ciega la espera innecesaria también es un coste, y el parpadeo es el aviso previsto para ese fin.
+
+La regla exige reconocer el parpadeo, y las redes no bastan. Analizan dos o tres imágenes por segundo, mientras que la lámpara se apaga y se enciende una vez por segundo: las lecturas pueden coincidir siempre con la fase encendida. Por eso, cuando ya se sabe dónde está la lámpara, se mide en \emph{todas} las imágenes cuánto verde hay en esa zona, sin red neuronal. Un apagado de entre 0,12 y 1,2~s seguido de un encendido es un parpadeo. Una vez visto, no se ofrece el cruce hasta pasar por el rojo.
+
+Queda un riesgo que conviene cuantificar. Si el verde fijo dura $T_f$, el intermitente $T_i$ y se tarda $T_c$ en terminar, quien empiece en un instante cualquiera del verde fijo verá el rojo desde la calzada con probabilidad
+\begin{equation}\label{eq:rojo}
+P=\frac{T_c-T_i}{T_f},\qquad T_i\le T_c\le T_i+T_f .
+\end{equation}
+Con 18~s de verde fijo, 6 de intermitente y 11,6 de cruce, es un 31\,\%. El riesgo desaparece cuando el intermitente está calculado para el paso de la persona, algo que el robot no puede saber. La regla anterior se conserva como opción (\cod{learn\_green}) para quien camine despacio.
+
+\subsection{Confirmación y cruce}
+Cuando se cumple todo, el robot lo comunica y espera a que la persona pulse A. Si algo cambia antes, retira el ofrecimiento.
+
+Si aparece un peligro, el semáforo cambia o empieza a parpadear mientras el robot sigue en la acera, se detiene y vuelve a esperar. El margen se calcula con la distancia medida al paso de cebra. Una vez en la calzada continúa, porque quedarse parado en la calzada sería peor; el LiDAR sigue evitando choques. La persona también puede pulsar C, que cancela la misión y permite alejarse del cruce, pero no entrar en él.
+
+\section{La regla del alcance}\label{sec:alcance}
+¿A qué distancia hay que ver un coche para poder decir que no viene ninguno? La persona necesita terminar antes de que llegue. Si la calzada mide $L$, se cruza a velocidad $v_p$, los vehículos circulan a $v_c$ y se añade un margen $t_m$, el alcance necesario es
+\begin{equation}\label{eq:alcance}
+D=v_c\left(\frac{L}{v_p}+t_m\right).
+\end{equation}
+
+La tabla~\ref{tab:alcance} aplica la ecuación con $v_p=0{,}6$~m/s y $t_m=3$~s. El sistema detecta coches con fiabilidad hasta unos 10~m, muy por debajo de todos los valores.
+
+\begin{table}[htbp]\centering\small\caption{Alcance necesario para cruzar sin semáforo (m), según la ecuación~\ref{eq:alcance}.}\label{tab:alcance}
+\begin{tabular}{lccc}\toprule Anchura de la calzada & 20 km/h & 30 km/h & 50 km/h\\\midrule
+3,5 m (un carril) & 49 & 74 & 123\\ 6 m (dos carriles) & 72 & 108 & 181\\ 9 m (tres carriles) & 100 & 150 & 250\\\bottomrule\end{tabular}\end{table}
+
+Una versión anterior del sistema ofrecía el cruce tras tres segundos sin ver coches. Los experimentos de la sección~\ref{sec:res-montecarlo} mostraron que era una regla peligrosa. Ahora, si no hay semáforo, el alcance configurado es menor que $D$ y nadie ha cedido el paso, Nico no ofrece cruzar. Dice: \enquote{No hay semáforo y no veo lo bastante lejos para saber si vienen coches. Busca otro paso o pide ayuda}.
+
+\subsection{Un coche que cede el paso}\label{sec:cede}
+En un paso de cebra lo habitual es que un conductor se detenga. Nico lo interpreta como permiso para ofrecer el cruce si se cumplen tres condiciones: el vehículo está a menos de 12~m del paso, lleva parado al menos 1,5~s y \emph{se le ha visto llegar}. La última distingue a quien frena de un coche aparcado, que no dice nada sobre el tráfico.
+
+El coche suele detenerse a un lado, fuera de la imagen. Por eso también cuenta el LiDAR, siempre que el objeto circulara antes a más de 4~m/s. Si se acerca otro vehículo, el ofrecimiento se retira. Un coche parado tampoco impide cruzar con el semáforo en verde, salvo que ocupe el paso.
+
+La regla no garantiza que en el otro carril hagan lo mismo. El aviso lo dice: \enquote{Un coche se ha parado y no detecto otros acercándose, aunque no veo muy lejos}. La sección~\ref{sec:res-cede} mide ese riesgo.
+
+\section{Límites}\label{sec:limites}
+Con semáforo, el verde aporta la garantía que la vista no puede dar, pero solo si los conductores lo respetan. Además, quedan problemas sin resolver:
+\begin{itemize}
+\item El sistema no sabe si el semáforo que ve corresponde a su paso o al de la calle perpendicular.
+\item El detector de color se entrenó con semáforos brasileños, y no se ha evaluado con españoles.
+\item No detecta bordillos, pasos en obras ni vehículos que giran desde otra calle más allá de lo que alcanza la vista.
+\end{itemize}
+\textbf{El sistema no puede afirmar que una calle real sea segura.} Un uso real necesitaría sensores de mayor alcance, como un radar, o información enviada por el propio semáforo, además de una validación de seguridad específica.

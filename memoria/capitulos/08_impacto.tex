@@ -1,0 +1,24 @@
+\chapter{Impacto y responsabilidad}\label{cap:impacto}
+\section{Impacto social}
+Nico se dirige a personas ciegas o con baja visión. Puede ampliar la autonomía en lugares desconocidos: llegar a una dirección nueva o encontrar un asiento sin tener que preguntar. No compite con el perro guía, que aporta criterio y compañía, ni con el bastón, que no necesita batería.
+
+El riesgo principal es la confianza excesiva. Un sistema que acierta casi siempre invita a dejar de prestar atención, y es entonces cuando un fallo resulta más grave~\cite{parasuraman1997}. Tres decisiones intentan evitarlo. El robot comunica sus dudas, no declara seguro un cruce, sino que dice lo que detecta, y exige una acción de la persona en los momentos de riesgo.
+
+El sistema no se ha evaluado con las personas a las que se dirige, y es una carencia importante. Decisiones como el número de avisos, la distribución de los botones o la velocidad se han tomado con criterio técnico. Las personas usuarias deberían participar en el diseño, y no solo validar el resultado.
+
+\subsection{Privacidad}
+La cámara capta a terceros en espacios públicos. Los detectores se ejecutan en el propio equipo y no guardan imágenes, y el modelo de lenguaje también puede ser local. En cambio, algunos servicios opcionales de voz y análisis de imagen usan servidores externos, y requerirían informar y obtener el consentimiento. Las grabaciones del plan de ensayos necesitarán también una base legal, una finalidad definida y un plazo de borrado.
+
+\section{Impacto económico}
+El software se apoya sobre todo en herramientas abiertas, lo que reduce el coste de partida. El robot, su mantenimiento y una eventual certificación serían los costes principales. Que la percepción funcione sin GPU dedicada abarata el equipo de a bordo. \pendiente{añadir presupuesto con precios y fuentes}
+
+\section{Impacto medioambiental}
+Reutilizar modelos ya entrenados reduce el cómputo: el único reentrenamiento duró unos 6,5 minutos en una GPU doméstica. Ensayar en simulación evita desplazamientos y desgaste del robot, aunque mantiene el ordenador a plena carga. Las baterías y la fabricación del robot serían el mayor impacto. \pendiente{medir el consumo}
+
+\section{Responsabilidad ética y profesional}
+Un error en un cruce puede costar una vida. La responsabilidad de quien desarrolla no termina en que el programa funcione, sino que incluye medir cuándo no lo hace y contarlo. La simulación de la sección~\ref{sec:res-montecarlo} es un ejemplo: el sistema cumplía sus reglas, pero las reglas eran insuficientes, y se cambió el comportamiento para que se niegue a ayudar en ese caso.
+
+El trabajo se limita a la simulación y así se advierte en la documentación. Un uso real exigiría un análisis de riesgos, cumplir la normativa aplicable y ensayos supervisados.
+
+\subsection{Licencias y condiciones de uso}
+Los modelos y datos de terceros conservan sus licencias: el conjunto de semáforos es CC~BY~4.0 y el detector público de pasos se distribuye con GPL-3.0. Los mapas proceden de OpenStreetMap y del PNOA, con su atribución. Las mallas 3D de Google solo se usan para visualización, ya que sus condiciones prohíben analizarlas con visión artificial~\cite{googletiles}. \pendiente{revisar la compatibilidad de licencias, incluida la de Ultralytics, antes de publicar el código}

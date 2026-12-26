@@ -1,0 +1,49 @@
+\chapter{Plataforma de desarrollo}\label{cap:plataforma}
+\section{Robot}
+El sistema se ha diseñado para el Unitree Go2, un cuadrúpedo comercial de doce articulaciones. En simulación se usa un modelo del robot al que se han añadido los sensores de la tabla~\ref{tab:sensores}.
+
+\begin{table}[htbp]\centering\small\caption{Sensores del robot simulado.}\label{tab:sensores}
+\begin{tabularx}{\textwidth}{lXl}\toprule Sensor & Uso & Configuración\\\midrule
+Cámara RGB & Objetos, paso de cebra, semáforo y vehículos & 1280$\times$720, 120° horizontales\\
+Profundidad & Posición 3D de los objetos & La misma óptica que la RGB\\
+LiDAR & Mapa de costes, freno anticolisión y objetos móviles & 5 vueltas por segundo\\
+Articulaciones & Controlador de la marcha & 12 posiciones\\\bottomrule
+\end{tabularx}\end{table}
+
+Isaac Sim simula cuerpos y fuerzas, pero no incluye el controlador interno del robot comercial. Lo sustituye un nodo que recibe la velocidad deseada y genera una marcha de trote: calcula dónde debe apoyar cada pata y obtiene los ángulos de las articulaciones por cinemática inversa.
+
+\section{Mando}
+La persona lleva un anillo Bluetooth Magicsee~R1, con un joystick digital y seis botones. Se maneja con una mano, lo que deja libre la otra para sujetarse al robot o llevar el bastón. El fabricante no documenta cómo envía cada pulsación, así que se calibró de forma interactiva: se pidió cada gesto y se registraron los botones que cambiaban. Algunos, como A y C, activan dos códigos a la vez. La correspondencia se guarda en un fichero, de modo que se puede cambiar de mando sin tocar el código.
+
+\section{Equipo de cómputo}
+El desarrollo y las pruebas se han realizado en un portátil con 16 hilos de CPU, 15~GB de RAM y una GPU NVIDIA RTX~3050 de 4~GB. Es un equipo modesto para Isaac Sim, y eso ha condicionado dos decisiones. Las redes de visión se ejecutan en la CPU, y la simulación completa avanza más despacio que el tiempo real. La sección~\ref{sec:tiempo} explica cómo se evita que esa lentitud altere los resultados.
+
+\section{Software}
+La tabla~\ref{tab:software} recoge las herramientas principales.
+\begin{table}[htbp]\centering\small\caption{Herramientas principales.}\label{tab:software}
+\begin{tabularx}{\textwidth}{lX}\toprule Herramienta & Uso\\\midrule
+ROS~2 Jazzy & Comunicación entre nodos\\
+Nav2 & Planificación y control del movimiento\\
+BehaviorTree.CPP & Ejecución de los árboles de comportamiento\\
+Isaac Sim 6 / Isaac Lab~\cite{mittal2023orbit} & Simulación física y de sensores\\
+Cesium for Omniverse & Visualización de mallas urbanas en 3D\\
+ONNX Runtime & Inferencia de las redes en CPU\\
+OSRM~\cite{luxen2011osrm} y OpenStreetMap~\cite{haklay2008osm} & Rutas peatonales y cartografía\\
+Whisper, Ollama (Qwen2.5) y Piper & Reconocimiento, interpretación y síntesis de voz\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Entornos simulados}
+Se utilizan tres entornos:
+\begin{description}
+\item[Vivienda.] Una casa amueblada con salón, cocina, comedor y zona de ejercicio. Sirve para la navegación interior y la búsqueda de objetos.
+\item[Barrio real.] Un entorno georreferenciado en el barrio de Loranca, en Fuenlabrada, que muestra con Cesium las mallas fotorrealistas de Google. Sus condiciones de uso~\cite{googletiles} permiten visualizarlas, pero no analizarlas con visión artificial. Por eso solo se emplean para grabar paseos, con la atribución correspondiente, y nunca como entrada de los detectores.
+\item[Calle sintética.] Una calle propia con paso de cebra, semáforo peatonal y coches en movimiento (figura~\ref{fig:calle}). Todos sus elementos se generan por programa, así que las pruebas de visión no dependen de material de terceros y se pueden variar el ancho, los tiempos del semáforo o el tráfico.
+\end{description}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.86\textwidth]{figuras/calle_robot.jpg}
+\caption{Calle sintética vista desde la cámara del robot, a unos 40~cm del suelo. Al fondo, el semáforo peatonal en rojo.}\label{fig:calle}
+\end{figure}
+
+\section{Componentes de terceros}\label{sec:terceros}
+La coordinación se apoya en \cod{behavior\_architecture}, un marco externo que combina máquina de estados y árboles, y los servicios de voz en \cod{simple\_hri} y \cod{DialoStack}. Sobre ellos se han desarrollado los nodos, árboles y servidores que se describen en los capítulos siguientes. \pendiente{delimitar con precisión qué partes son propias y cuáles se han adaptado}

@@ -1,0 +1,268 @@
+\chapter{Pruebas y resultados}\label{cap:resultados}
+\section{Método}\label{sec:metodo}
+Se han usado tres niveles. Las \textbf{pruebas unitarias} comprueban la lógica aislada. Las \textbf{pruebas en bucle cerrado} ejecutan Nav2, los árboles y los nodos reales frente a un robot cinemático con LiDAR simulado; no hay física, y las observaciones de la cámara se generan salvo que se indique. Las \textbf{pruebas en Isaac Sim} incluyen la física del Go2, la imagen, la profundidad y el LiDAR del simulador.
+
+Los escenarios de bucle cerrado se han repetido al menos diez veces, y veinte la búsqueda de objetos, cambiando al azar la posición de los obstáculos, el objeto, la calzada o el instante del fallo. Los resultados se dan como media $\pm$ desviación típica. Diez repeticiones permiten apreciar la variabilidad, pero no estimar la probabilidad de un fallo poco frecuente: con diez aciertos de diez, el intervalo de Wilson~\cite{wilson1927} al 95\,\% va del 72 al 100\,\%, y con veinte de veinte, del 84 al 100\,\%.
+
+Las repeticiones se hicieron con la versión final de los componentes que intervienen en cada una. Una serie anterior sacó a la luz varios defectos, que se corrigieron antes de repetirla completa (sección~\ref{sec:lecciones}).
+
+La tabla~\ref{tab:resumen} adelanta los resultados principales.
+
+\begin{table}[htbp]\centering\small\caption{Resumen de las pruebas repetidas en bucle cerrado.}\label{tab:resumen}
+\begin{tabularx}{\textwidth}{lcX}\toprule Escenario & Éxito & Medidas\\\midrule
+Parada con el botón & 10/10 & 0,19 $\pm$ 0,02 s; 0,06 $\pm$ 0,01 m\\
+Modo pseudo-guiado & 10/10 & Separación 0,41 $\pm$ 0,05 m; parada al soltar en 0,16 $\pm$ 0,02 s\\
+Búsqueda de objetos & 20/20 & 84 $\pm$ 42 s; 9,7 $\pm$ 3,0 m recorridos; 1,6 puntos de vista de media\\
+Cruce & 10/10 & Se detiene a 1,38 $\pm$ 0,03 m de la calzada; ningún cruce anticipado\\
+Inyección de fallos & 50/50 & Parada en menos de 1,8 s en todos los casos\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Calibración de la marcha}\label{sec:res-marcha}
+Al pedir una velocidad, el robot simulado caminaba al doble. La causa era una ganancia fija en la longitud del paso. La figura~\ref{fig:marcha} compara la respuesta antes y después de corregirla. Con la ganancia original, 0,4~m/s pedidos se convertían en 0,80, y el robot se caía al girar a 1,2~rad/s. Con la calibrada, el error lineal no supera 0,04~m/s y no hubo caídas en el rango probado. El giro queda por debajo de lo pedido, y Nav2 lo compensa porque corrige con la orientación medida.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/marcha.pdf}
+\caption{Velocidad pedida y medida en Isaac Sim, antes y después de calibrar la marcha.}\label{fig:marcha}\end{figure}
+
+Este ajuste es previo a cualquier otra medida: con el robot moviéndose al doble de lo previsto, todos los márgenes de frenado calculados eran falsos. Es también el motivo de que el plan de ensayos incluya calibrar la velocidad del robot real.
+
+\section{Detección del suelo}\label{sec:res-suelo}
+Para medir el efecto del filtro de la sección~\ref{sec:suelo} se hizo caminar al robot 10~m en línea recta por una calle vacía de Isaac Sim, con el umbral fijo anterior y con el suelo estimado (figura~\ref{fig:suelo} y tabla~\ref{tab:suelo}).
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/suelo.pdf}
+\caption{Mapa de costes en una calle vacía, visto desde arriba. Gris: zona que Nav2 evita. Naranja: recorrido. Con el umbral fijo, el propio suelo aparece como obstáculo. Con el suelo estimado solo queda la farola.}\label{fig:suelo}\end{figure}
+
+\begin{table}[htbp]\centering\small\caption{Recorrido recto de 10 m en una calle vacía (una ejecución por configuración).}\label{tab:suelo}
+\begin{tabular}{lcc}\toprule & Umbral fijo & Suelo estimado\\\midrule
+Celdas ocupadas falsas, media & 2832 & 0\\
+Desviación lateral eficaz (cm) & 19,1 & 1,3\\
+Oscilación del rumbo eficaz (°) & 12,5 & 0,9\\
+Órdenes de giro mayores de 1,2~rad/s (\%) & 13 & 0\\
+Duración (s) & 21,8 & 17,0\\\bottomrule\end{tabular}\end{table}
+
+La diferencia va más allá de la comodidad. En la primera prueba de cruce que llegó al otro lado, con el umbral fijo, Nav2 se quedó sin ruta y el robot permaneció parado unos 4~s \emph{en mitad de la calzada}, sin nada delante. Este fallo no aparecía en el robot cinemático, que no se inclina, y se habría repetido en el robot real.
+
+\section{Parada de emergencia}\label{sec:res-parada}
+Con el robot en marcha a 0,6~m/s, la parada lo detuvo en 0,19 $\pm$ 0,02~s y 0,06 $\pm$ 0,01~m, con círculo y con \emph{back} indistintamente. En las diez pruebas permaneció parado hasta pulsar A, y una segunda pulsación de parada no lo reanudó. Estas cifras no incluyen el retardo Bluetooth ni la inercia real.
+
+\section{Inyección de fallos}\label{sec:res-fallos}
+¿Qué ocurre si falla un componente mientras el robot camina? Se provocaron cinco fallos, diez veces cada uno, en un instante aleatorio: se cortó la señal del anillo, del LiDAR y de la cámara, y se congeló Nav2 y \cod{motion\_gate}. Congelar un proceso es más exigente que cerrarlo, porque sus conexiones siguen abiertas y parece estar vivo.
+
+La figura~\ref{fig:paradas} compara los tiempos con los de la parada voluntaria. El robot se detuvo siempre. La cámara es el caso más lento porque su límite es más amplio: la red de visión publica unas cinco veces por segundo, y un umbral menor provocaría paradas falsas.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/paradas.pdf}
+\caption{Tiempo y distancia hasta detenerse a unos 0,6~m/s (0,4 al soltar el joystick). Cada punto es una prueba; la línea vertical marca la media.}\label{fig:paradas}\end{figure}
+
+Estas pruebas revelaron las misiones huérfanas descritas en la sección~\ref{sec:puerta}: tras descongelar Nav2, el robot reanudaba una marcha que nadie había pedido. Después de la corrección no volvió a ocurrir.
+
+\section{Modo pseudo-guiado}\label{sec:res-guiado}
+En cada prueba se colocaron al azar entre uno y tres obstáculos que no estaban en el mapa y se mantuvo el joystick hacia delante. El robot los superó en los diez casos, en 16,2 $\pm$ 1,1~s, con una separación mínima de 0,41 $\pm$ 0,05~m entre su centro y los puntos del obstáculo. El peor valor fue 0,35~m.
+
+En una serie anterior hubo un caso sin superar: dos obstáculos dejaban un hueco de poco más de medio metro, y el robot mide 0,44~m de ancho en el modelo de colisión. Avisó de que no había paso y se quedó delante sin tocarlos.
+
+Una versión anterior falló también en una escena que sí tenía salida: esquivó un obstáculo, quedó pegado al siguiente y no encontró ningún hueco dentro del cono de 45°. De ahí procede el paso lateral corto que se describe en la sección~\ref{sec:guiado}. Frente a una pared continua sigue negándose a avanzar, en lugar de arrastrar a la persona a lo largo de ella.
+
+Al soltar el joystick se detuvo en 0,16 $\pm$ 0,02~s. Respondió a \enquote{izquierda} y \enquote{atrás}, y no se movió mientras no hubo indicación.
+
+Se añadió una prueba más exigente: con el robot ya en marcha, un obstáculo aparece de golpe a 1,6~m. En las tres ejecuciones se detuvo, giró a los 1,6~s, anunció por qué lado lo rodeaba y lo pasó a 0,55~m.
+
+\subsection{En Isaac Sim}
+El modo se comprobó también en la vivienda, con la física del robot y mensajes de joystick como los del anillo (figura~\ref{fig:isaac-guiado}). El robot avanzó 3,2~m con \enquote{adelante}. Con \enquote{izquierda} encontró una mesa, avisó de que la rodeaba por la derecha y se detuvo al soltar. Con \enquote{atrás} tardó unos 5~s en dar la vuelta y empezó a caminar en sentido contrario. El botón de parada lo dejó quieto.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.8\textwidth]{figuras/isaac_guiado.jpg}
+\caption{Modo pseudo-guiado en la vivienda simulada.}\label{fig:isaac-guiado}
+\end{figure}
+
+\section{Búsqueda de objetos}\label{sec:res-objetos}
+\subsection{En bucle cerrado}
+El escenario tiene dos habitaciones unidas por una puerta, con la silla en una posición aleatoria de la segunda, fuera de la vista. El robot la encontró en las veinte pruebas (figura~\ref{fig:busqueda}). Terminó a 1,36 $\pm$ 0,17~m, con un error de orientación de 5,7 $\pm$ 5,5°.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/busqueda_rep.pdf}
+\caption{Búsqueda de una silla en otra habitación, veinte posiciones aleatorias.}\label{fig:busqueda}\end{figure}
+
+La duración depende sobre todo de cuántos puntos hay que visitar. En 12 de los 20 casos bastó con uno; en 19 terminó en menos de 155~s. La búsqueda restante necesitó 224~s, el doble que la misma escena en la serie anterior, y no se ha identificado la causa. Una versión previa, con una constante menor en la ecuación~\ref{eq:vista}, necesitó cuatro puntos y 139~s en una sola prueba comparable.
+
+\subsection{En Isaac Sim}\label{sec:res-isaac-objetos}
+Las misiones se repitieron en la vivienda con la cámara, el detector y la física del simulador. La figura~\ref{fig:isaac-casa} muestra los recorridos y la tabla~\ref{tab:isaac-objetos} los resultados.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.95\textwidth]{figuras/isaac_casa.pdf}
+\caption{Recorridos de las búsquedas en la vivienda. Círculo: salida. Estrella: posición del objeto estimada por el robot. Los puntos donde la línea se enreda son los lugares en los que se detuvo a mirar alrededor.}\label{fig:isaac-casa}\end{figure}
+
+\begin{table}[htbp]\centering\small\caption{Búsquedas en Isaac Sim (una ejecución por objeto).}\label{tab:isaac-objetos}
+\begin{tabular}{lccccc}\toprule Objeto & Resultado & Tiempo (s) & Recorrido (m) & Distancia final (m) & Paradas a mirar\\\midrule
+Silla & Encontrada & 19 & 5,8 & 1,5 & 1\\
+Nevera & Encontrada & 94 & 14,5 & 1,8 & 4\\
+Sofá & Fallo: fue a la cama & 107 & 16,7 & -- & 4\\\bottomrule\end{tabular}\end{table}
+
+La silla estaba a la vista. La nevera no, y la búsqueda funcionó como se había diseñado: miró alrededor, visitó otros tres puntos y la reconoció desde el cuarto (figura~\ref{fig:isaac-nevera}).
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/isaac_nevera.jpg}
+\caption{Búsqueda de la nevera: exploración y llegada.}\label{fig:isaac-nevera}\end{figure}
+
+El sofá fracasó. El detector clasifica el sofá blanco del salón como \enquote{banco} con una puntuación de 0,74, y como \enquote{sofá} con solo 0,49. El robot siguió buscando, llegó al dormitorio y tomó la cama por un sofá. Es un límite del reconocimiento, no de la navegación, y tiene consecuencias prácticas: Nico debería decir qué ha encontrado y pedir confirmación cuando la puntuación sea baja.
+
+En la primera búsqueda del sofá, además, el robot quedó detenido junto al marco de una puerta (sección~\ref{sec:lecciones}). En la segunda, ya con la corrección, llegó sin atascarse, pero no pasó tan cerca del marco. La salida en línea recta solo está comprobada con la geometría registrada en el primer intento.
+
+\section{Guiado exterior}\label{sec:res-exterior}
+La prueba parte de la palabra clave y recorre toda la cadena: petición, ruta de tres puntos, generación de mapas, navegación y aviso de llegada. Se sustituyeron por simulaciones la voz, OSRM y el generador de mapas, y la geocodificación por coordenadas fijas. El robot se detuvo a mitad de camino con el anillo, continuó tras pulsar A y llegó a 0,27~m del destino, en 46~s y con cuatro mapas. Es una sola ejecución, por lo que demuestra que la integración funciona pero no su fiabilidad.
+
+\subsection{Recorrido visual por una calle real}\label{sec:res-cesium}
+La escena exterior muestra con Cesium las mallas fotorrealistas de Google en su posición geográfica. Se grabó un paseo de 22~s y 12~m para comprobar el conjunto (figura~\ref{fig:cesium}).
+
+\begin{figure}[htbp]\centering\includegraphics[width=.85\textwidth]{figuras/isaac_cesium.jpg}
+\caption{Nico en una calle real reconstruida en Isaac Sim. Imágenes: Google Maps. Datos: Google, Airbus y Vexcel Imaging US, Inc.}\label{fig:cesium}\end{figure}
+
+Es una demostración visual, no una validación. Las condiciones de Google prohíben analizar estas mallas de forma automática~\cite{googletiles}, por lo que el robot siguió una línea recta con su posición simulada, sin cámara, LiDAR ni detectores. Además, a la altura de un perro la malla es demasiado tosca para representar bordillos o señales. Por ambas razones, los cruces se probaron en una calle propia.
+
+
+\section{Cruces}\label{sec:res-cruces}
+\subsection{Repeticiones en bucle cerrado}
+Se cambió al azar la posición y la anchura de la calzada, el tráfico, la presencia de semáforo y el momento del ciclo en que llega el robot: 20~s de rojo, 18 de verde fijo y 6 de intermitente. En las pruebas sin semáforo se configuró un alcance de 400~m para poder evaluar la secuencia completa; con el alcance real, el sistema se habría negado a cruzar.
+
+La figura~\ref{fig:cruces} muestra los diez cruces. Las decisiones las tomó el árbol de la sección~\ref{sec:modo-cebra}. El robot se detuvo a 1,38 $\pm$ 0,03~m de la calzada y nunca ofreció cruzar antes de que fuera posible. Sin semáforo tardó unos 3~s más en confirmar que no venía nadie. Con semáforo cruzó en el mismo verde si era fijo, también tras 3~s de comprobación, o en cuanto cambió desde el rojo. En dos de los diez cruces el verde empezó a parpadear justo después de pulsar A, y el robot volvió a esperar sin pisar la calzada. Una vez en marcha no se detuvo en la calzada.
+
+En un intento anterior, tres pruebas seguidas de un grupo de cinco no llegaron a empezar: el supervisor estaba en marcha, pero no recibía ningún mensaje de los demás nodos. La causa concreta no se confirmó; al limpiar la memoria compartida abandonada y repetir la serie entera no volvió a ocurrir. En el robot, si falta la señal del supervisor, \cod{motion\_gate} no permite avanzar.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.95\textwidth]{figuras/cruces_rep.pdf}
+\caption{Cronología de diez cruces con condiciones aleatorias.}\label{fig:cruces}\end{figure}
+
+Con el semáforo en rojo no avanzó aunque se pulsó A tres veces, ni tampoco con un verde mientras se acercaba un coche.
+
+\subsection{En Isaac Sim}\label{sec:res-isaac-cruce}
+La prueba más completa reúne la física del robot, la imagen de su cámara, el LiDAR, los detectores y los nodos de decisión. El escenario es una calle creada para este trabajo, con una calzada de 6~m, dos carriles y un semáforo de peatones cuyo verde parpadea los últimos 8~s (figura~\ref{fig:isaac-cruce-escena}). La única intervención es una pulsación de A simulada cuando Nico ofrece cruzar.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.95\textwidth]{figuras/isaac_cruce_escena.jpg}
+\caption{Cruce completo en Isaac Sim: primer ofrecimiento, retirada al parpadear el verde, nuevo ofrecimiento y cruce. Los subtítulos son los mensajes de voz de Nico.}\label{fig:isaac-cruce-escena}
+\end{figure}
+
+La figura~\ref{fig:isaac-cruce} muestra lo ocurrido. Tras mirar a los lados, el robot comprobó durante 3~s que el verde no parpadeaba y ofreció cruzar. La confirmación llegó 1,5~s más tarde y, cuando avanzaba por la acera, el verde empezó a parpadear. Lo detectó 1,1~s después, se detuvo a 1,7~m de la calzada y esperó. En el verde siguiente volvió a ofrecer el cruce a los 2,9~s, y estuvo 10,3~s en la calzada.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/isaac_cruce.pdf}
+\caption{Posición del robot durante el cruce en Isaac Sim. La banda inferior es el estado real del semáforo, que el robot solo conoce por la cámara.}\label{fig:isaac-cruce}\end{figure}
+
+En una segunda escena, sin semáforo, un coche circula por el carril lejano y otro frena ante el paso. Nico anunció el primero, reconoció con el LiDAR al segundo, que quedaba fuera de la imagen, y ofreció cruzar (figura~\ref{fig:isaac-cede}).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.95\textwidth]{figuras/isaac_cede.jpg}
+\caption{Paso de cebra sin semáforo: el robot espera, un coche se detiene y Nico ofrece cruzar.}\label{fig:isaac-cede}
+\end{figure}
+
+Llegar a estos resultados exigió muchos intentos. Los primeros tropezaron con la saturación del ordenador, un semáforo de 18~píxeles ilegible y el suelo visto como pared. Los últimos, con el parpadeo: primero la red no lo veía por el ritmo al que leía, después el simulador no llegaba a dibujar los apagados y, por último, el balanceo del robot al andar parecía un parpadeo. Es, por tanto, una demostración de que la cadena completa funciona, no una medida de su fiabilidad.
+
+\subsection{¿Basta con mirar?}\label{sec:res-montecarlo}
+Las pruebas anteriores comprueban que el robot cumple sus reglas, pero no que las reglas sean seguras. Para averiguarlo se simularon miles de cruces sin semáforo con el mismo código de decisión. Los coches llegan al azar, con una media de 200 por hora y carril, y no frenan. Se considera \emph{conflicto} que un coche alcance el paso con la persona todavía en la calzada. Cada punto procede de 400 simulaciones.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/mc_alcance.pdf}
+\caption{Cruces sin semáforo según el alcance de la visión. Izquierda: conflictos entre los cruces realizados, con intervalo de confianza del 95\,\%. Derecha: simulaciones en las que se llegó a cruzar en 150~s.}\label{fig:mc}\end{figure}
+
+El resultado (figura~\ref{fig:mc}) es claro. Con los 10~m actuales, \textbf{casi la mitad de los cruces acaba en conflicto}, sea cual sea la velocidad del tráfico. El sistema ve la calle vacía porque no alcanza a ver los coches que vienen. A 50~km/h, incluso con 150~m quedan 3 conflictos en los 222 cruces realizados.
+
+La seguridad tiene un coste: cuanto más lejos ve el robot, más coches encuentra y más espera. Con 150~m de alcance y tráfico a 20~km/h solo cruzó en 19 de las 400 simulaciones, porque cualquier coche a la vista retiraba el ofrecimiento aunque diera tiempo de sobra. Un sistema con mayor alcance debería calcular el tiempo disponible, en lugar de exigir una calle vacía.
+
+La figura~\ref{fig:mcsens} descarta dos soluciones aparentes. Esperar más tiempo sin ver coches no ayuda si el alcance es corto: con ocho segundos, el riesgo sigue en el 47\,\%. Tampoco compensa mejorar mucho el detector. Al analizar varias imágenes por segundo, basta con que reconozca el coche en tres de cada diez. \textbf{El límite es la distancia, no la calidad de cada detección.}
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figuras/mc_sensibilidad.pdf}
+\caption{Influencia de otros factores en los conflictos. El título de cada gráfica indica las condiciones fijas.}\label{fig:mcsens}\end{figure}
+
+El modelo es pesimista en un punto, ya que los conductores reales suelen frenar, y optimista en otros: no incluye coches aparcados que tapen la vista, bicicletas ni giros. Sus porcentajes no son probabilidades de atropello, pero bastan para tomar una decisión de diseño. A raíz de ellos se añadió la regla de la sección~\ref{sec:alcance}, y el sistema ya no ofrece cruzar sin semáforo cuando simplemente no ve coches.
+
+\subsection{Cuando un coche cede el paso}\label{sec:res-cede}
+¿Es mejor señal un coche detenido? Se repitió la simulación con conductores que ceden con cierta probabilidad. Los demás no frenan, y quien circula detrás de un coche parado también se detiene. Nico solo ofrece cruzar tras ver a uno detenerse.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.72\textwidth]{figuras/mc_ceden.pdf}
+\caption{Conflictos al cruzar cuando un coche se detiene, según la proporción de conductores que ceden. Bandas: intervalo de confianza del 95\,\%.}\label{fig:mccede}\end{figure}
+
+Los conflictos bajan de casi la mitad a un 4\,\% si cede el 70\,\% de los conductores, y a un 1\,\% si lo hace el 90\,\% (figura~\ref{fig:mccede}). La mejora es grande, pero no elimina el peligro: procede del otro carril, donde el siguiente conductor puede no ceder. El modelo es además optimista, porque no tiene en cuenta que el coche detenido tapa la vista.
+
+\section{Percepción}\label{sec:res-vision}
+\subsection{Color del semáforo}
+\begin{table}[htbp]\centering\small\caption{Color del semáforo en 187 imágenes de prueba con un único color (umbral 0,4).}\label{tab:semaforos}
+\begin{tabular}{lcc}\toprule Modelo & Rojos correctos & Verdes correctos\\\midrule
+Público & 0 / 23 & 5 / 164\\ Reentrenado & 20 / 23 & 150 / 164\\\bottomrule\end{tabular}\end{table}
+El modelo reentrenado (tabla~\ref{tab:semaforos}) leyó un rojo como verde y dos verdes como rojo. El primer error es el peligroso, y es una razón para exigir también la observación previa del rojo y la confirmación. Las imágenes de prueba pertenecen al mismo conjunto que las de entrenamiento: no indican cómo respondería ante semáforos españoles.
+
+\subsection{Semáforos pequeños}
+Para medir el efecto del tamaño se redujeron 53 fotografías de prueba hasta que el semáforo ocupó entre 12 y 80~píxeles y se colocaron en una imagen de 1280$\times$720 (figura~\ref{fig:tamano}). Por debajo de 30~píxeles, el análisis directo no acertó ninguna. El método por etapas de la sección~\ref{sec:semaforo} leyó bien entre el 60 y el 85\,\% en los tamaños que ve Nico desde el otro lado de la calle.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.86\textwidth]{figuras/semaforo_tamano.pdf}
+\caption{Aciertos de color según el tamaño del semáforo, con 53 fotografías por tamaño.}\label{fig:tamano}\end{figure}
+
+Buscar más también implica equivocarse más. El barrido dio como único resultado un color erróneo en 5 de las 318 lecturas, y en 4 apareció un verde en una imagen con el semáforo en rojo. El método directo no cometió esos errores porque casi nunca respondía. Por eso una lectura aislada no decide nada: si aparecen los dos colores se considera conflicto, se exigen tres lecturas seguidas y hace falta haber visto antes el rojo.
+
+\subsection{Objetos y vehículos}
+\begin{table}[htbp]\centering\small\caption{Detector COCO en las 128 imágenes de COCO128 (umbral 0,35).}\label{tab:objetos}
+\begin{tabular}{lcc}\toprule Clase & Precisión & Exhaustividad\\\midrule
+Banco & 1,00 & 0,44\\ Silla & 0,65 & 0,49\\ Sofá & 0,75 & 0,50\\ Mesa & 0,73 & 0,62\\ Coche & 0,92 & 0,24\\\bottomrule\end{tabular}\end{table}
+COCO128 forma parte de los datos de entrenamiento de COCO, por lo que la tabla~\ref{tab:objetos} es optimista. La baja exhaustividad se compensa en parte mirando varias veces y desde varios sitios. La detección de puertas no se ha evaluado.
+
+
+La cámara de 120° introduce otra dificultad: a 6~m, una nevera ocupa pocos píxeles cuando la imagen se reduce a la entrada de la red. Para medirlo se compusieron imágenes de 1280$\times$720 con seis fotografías de COCO128 cada una, con 907 objetos en total. Analizar además las dos mitades de la imagen elevó la exhaustividad del 35 al 42\,\%, con la misma precisión (87 y 86\,\%). En las imágenes de la vivienda, la puntuación máxima de la nevera pasó de 0,03 a 0,89, y la de la mesa, de 0,08 a 0,67. Para no perder velocidad, el nodo analiza la imagen completa y una mitad distinta en cada fotograma.
+
+Con imágenes que imitan un coche acercándose a 5~m/s, el seguimiento estimó 4,8~m/s. Lo vio por primera vez a 18~m en esas condiciones ideales, y funcionó a 5,1~Hz en CPU.
+
+\section{Comprensión de la voz}\label{sec:res-voz}
+Se escribieron 50 frases con peticiones directas, indirectas y ajenas al sistema, y se comparó la respuesta del modelo con la esperada. La primera versión fallaba sobre todo al extraer el objeto de una búsqueda y al clasificar conversación corriente como una petición. Se reescribieron las instrucciones con ejemplos y, para comprobar que la mejora no se limitaba a esas frases, se preparó otro grupo de 30 que no se usó durante el ajuste (figura~\ref{fig:voz}).
+
+\begin{figure}[htbp]\centering\includegraphics[width=.95\textwidth]{figuras/voz.pdf}
+\caption{Campos interpretados correctamente por Qwen2.5 de 3.000 millones de parámetros. Los totales varían porque no todas las frases tienen lugar o entorno.}\label{fig:voz}\end{figure}
+
+La intención se acertó en 48 de las 50 frases y en 27 de las 30 nuevas, con una media de 0,48~s por frase. Los errores ayudan a entender los límites. \enquote{¿Ves alguna bicicleta por ahí?} se tomó como una descripción y no como una búsqueda, algo discutible incluso para una persona. En cambio, \enquote{Llama a mi hermana} se convirtió en guiar hasta \enquote{hermana}. El destino no existe y el robot no se movería, pero muestra que hace falta confirmar en voz alta lo que se ha entendido.
+
+\subsection{Dos modelos en lugar de uno}
+Por ese motivo se añadió el clasificador de la sección~\ref{sec:voz}. A las 80 frases anteriores se sumaron 40 escritas antes de entrenarlo y otras 60, con negaciones y frases en pasado, escritas antes de combinar los dos modelos. Ninguna se usó en el entrenamiento. Una respuesta se cuenta como correcta si acierta la acción y el destino.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.95\textwidth]{figuras/voz_conjunta.pdf}
+\caption{Interpretación de 180 frases con cada modelo y con los dos juntos.}\label{fig:voz-conjunta}\end{figure}
+
+El modelo de lenguaje acertó 162 frases, y el clasificador, 173 (figura~\ref{fig:voz-conjunta}). Lo útil es que casi nunca fallan en la misma. Juntos resolvieron 164 sin preguntar, preguntaron en 14 y se equivocaron en 2, de las que solo una habría movido el robot: \enquote{Mañana iremos al médico}, que ambos tomaron por una petición. La media bajó de 0,52 a 0,39~s por frase, porque las descripciones y la conversación corriente se contestan sin esperar al modelo de lenguaje; las órdenes de movimiento tardan 0,58~s. El precio es alguna pregunta innecesaria, como en \enquote{Vamos para la terraza}.
+
+Todas las frases se escribieron para este trabajo y se introdujeron como texto. Falta medirlo con usuarios reales y con los errores de la transcripción.
+
+\section{Consumo de recursos}\label{sec:res-cpu}
+La tabla~\ref{tab:cpu} recoge el consumo durante una búsqueda en bucle cerrado, medido durante 20~s en un portátil con un i7-11800H de 16 hilos. Un 100\,\% equivale a un hilo completo.
+
+\begin{table}[htbp]\centering\small\caption{Consumo de los nodos principales durante una misión.}\label{tab:cpu}
+\begin{tabular}{lcc}\toprule Nodo & CPU (\%) & Memoria (MB)\\\midrule
+\cod{motion\_gate} & 10,2 & 109\\
+Controlador de Nav2 & 9,2 & 65\\
+\cod{pseudo\_guided} & 8,2 & 92\\
+\cod{cloud\_to\_scan} & 7,5 & 84\\
+Navegador de Nav2 & 5,5 & 74\\
+\cod{route\_announcer} & 5,0 & 80\\
+Planificador de Nav2 & 3,6 & 58\\
+Árbol de comportamiento & 3,4 & 137\\\bottomrule\end{tabular}\end{table}
+
+El control y la navegación son ligeros. El LiDAR de esta prueba tiene pocos puntos; con la nube completa de Isaac Sim, el filtro de suelo tarda 12~ms por barrido. La carga real está en la visión: la detección de objetos necesita unos 250~ms por imagen en CPU, tres inferencias incluidas, y la lectura de un semáforo lejano entre 280 y 400~ms. En el ordenador de a bordo del Go2 habría que medirlo de nuevo y, probablemente, usar su GPU.
+
+\section{Problemas encontrados al integrar}\label{sec:lecciones}
+Varios fallos solo aparecieron al unir todo en Isaac Sim, con las pruebas anteriores superadas. Se recogen porque ilustran por qué conviene probar el sistema completo antes de llegar al robot:
+\begin{description}
+\item[Imágenes que llegan antes que la posición.] La transformada de la cámara llegaba unos milisegundos después de la imagen. Se descartaba más de la mitad de los fotogramas y cada descarte reiniciaba la confirmación del paso de cebra. En la primera prueba, el robot entró en la calzada sin detenerse. Ahora se espera a la transformada, y un fotograma perdido no borra lo ya visto.
+\item[Nubes de puntos perdidas.] Cada nube ocupa 4,5~MB y con la configuración por defecto de la comunicación solo llegaban 20 de cada 35. Un perfil con más memoria compartida las entrega todas.
+\item[El suelo como pared.] El balanceo del cuerpo hacía que Nav2 viera obstáculos donde no los había (sección~\ref{sec:res-suelo}).
+\item[Semáforo que cambia a mitad del cruce.] El verde estaba a punto de acabar cuando empezó a cruzar (sección~\ref{sec:verde}).
+\item[Un objeto visible que no se veía.] El árbol consultaba las detecciones a la misma frecuencia a la que llegaban. Según el desfase, la más reciente siempre iba 2~ms por delante de la última transformación y se descartaba, de modo que el robot tenía la silla delante y seguía buscando hasta agotar el tiempo. Solo apareció al repetir la búsqueda muchas veces. Ahora se guardan las últimas detecciones y se usa la más nueva que se pueda situar.
+\item[Atascado junto a una puerta.] Con una esquina trasera a 4~cm del marco, cualquier giro provocaba un contacto y \cod{motion\_gate} anulaba la orden completa. Ahora, si avanzar recto está libre, permite hacerlo despacio hasta salir.
+\item[Dos relojes en el simulador.] Por defecto, la física de Isaac Sim no avanza más de 1/30~s por imagen. A 25 imágenes por segundo se quedaba atrás, y su reloj, el de ROS, iba al 75\,\% del de la escena. El error se vio al comparar el semáforo real con el que decía ver el robot. Se corrigió con un parámetro del simulador, tras un primer arreglo equivocado.
+\item[Destino a la espalda.] DWB no se decidía entre girar a un lado o al otro cuando el destino quedaba exactamente detrás: en 21 de 21 intentos no completó la vuelta. Se añadió un controlador de Nav2 que orienta primero al robot hacia la ruta (sección~\ref{sec:interior}). La primera configuración empeoró la búsqueda, porque ambos controladores competían por la orientación final y el tiempo medio subió de 78 a 119~s. Solo se vio al repetir la serie completa; con la orientación final asignada a uno solo, volvió a 80~s.
+\item[Nav2 sin arrancar.] Si un nodo no respondía a tiempo durante el arranque, Nav2 lo daba por perdido y no volvía a intentarlo. Ocurrió dos veces en unas treinta puestas en marcha con el ordenador ocupado. Un nodo comprueba ahora el resultado y reinicia el conjunto; recuperó en 6~s una instancia dejada a medio configurar.
+\item[Reloj equivocado.] Algunos nodos medían las esperas en tiempo real, y con el simulador más lento creían que los sensores habían fallado.
+\item[Reglas demasiado estrictas.] El punto de llegada junto a un objeto exigía espacio totalmente libre, algo que casi no existe en una casa amueblada.
+\item[Equipo sobrecargado.] Con la CPU saturada por otros programas, el control de Nav2 perdía sus plazos y abortaba la misión. El robot real necesitará margen de cómputo.
+\end{description}
+
+\section{Cumplimiento de los requisitos}
+\begin{table}[htbp]\centering\small\caption{Cumplimiento de los requisitos en simulación.}
+\begin{tabularx}{\textwidth}{llX}\toprule Req. & Resultado & Observación\\\midrule
+R1 & Cumplido & 10 de 10\\
+R2 & Cumplido & 50 de 50\\
+R3 & Cumplido & Sin movimiento con el joystick suelto\\
+R4 & Cumplido & Comprobado en una misión exterior\\
+R5 & Cumplido & 20 de 20 en bucle cerrado\\
+R6 & Cumplido & Sin semáforo, el sistema rechaza el cruce\\
+R7 & Cumplido & 5,1~Hz en el equipo de desarrollo\\
+R8 & Parcial & 164 de 180 frases resueltas, 14 con pregunta y 2 erróneas\\
+R9 & Cumplido & Tras corregir las misiones huérfanas\\\bottomrule
+\end{tabularx}\end{table}
+Todos los resultados son de simulación. Ninguno debe interpretarse como una garantía de comportamiento en el robot físico.

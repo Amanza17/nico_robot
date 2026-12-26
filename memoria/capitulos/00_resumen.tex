@@ -1,0 +1,14 @@
+\chapter*{Resumen}\addcontentsline{toc}{chapter}{Resumen}
+\begin{singlespace}
+\textbf{Antecedentes.} Un perro guía aporta autonomía a una persona ciega, pero hay pocos y no pueden seguir por sí solos una ruta hacia una dirección desconocida. Los robots cuadrúpedos comerciales tienen la movilidad necesaria para plantearse como complemento.
+
+\textbf{Objetivos.} Diseñar, implementar y evaluar en simulación el software de Nico, un robot guía basado en el Unitree Go2 que entiende peticiones de voz, guía en interiores y exteriores, encuentra objetos y ayuda a decidir en los cruces, manteniendo siempre el control en manos de la persona.
+
+\textbf{Métodos.} El sistema se construye sobre ROS~2 Jazzy. Una máquina de estados coordina árboles de comportamiento, Nav2 planifica el movimiento y varias redes neuronales detectan objetos, pasos de cebra, semáforos y vehículos. Un único nodo filtra todas las órdenes de velocidad y atiende la parada de emergencia, que se acciona desde un anillo inalámbrico. Se ha evaluado con al menos diez repeticiones por escenario, fallos provocados, miles de cruces simulados y misiones completas en Isaac Sim.
+
+\textbf{Resultados.} La parada detuvo el robot en 0,19 $\pm$ 0,02~s, y ante la caída de cualquier componente se detuvo en menos de 1,8~s. Encontró un objeto situado en otra habitación en veinte de veinte pruebas e resolvió 164 de 180 frases escritas, preguntó en 14 y se equivocó en 2. La simulación de cruces sin semáforo reveló que, con los 10~m de alcance de la visión, casi la mitad acabaría en conflicto con un vehículo, por lo que el sistema solo los ofrece si un coche se detiene para ceder el paso.
+
+\textbf{Conclusiones.} La arquitectura permite combinar autonomía y control humano, y medir los límites ha sido tan útil como ampliar las funciones. El sistema queda preparado para probarse en el robot físico en entornos controlados, pero no para guiar a una persona ciega en la vía pública.
+
+\bigskip\noindent\textbf{Palabras clave:} robot guía, accesibilidad, ROS~2, Nav2, árboles de comportamiento, visión artificial.
+\end{singlespace}

@@ -1,0 +1,34 @@
+\chapter{Conclusiones}\label{cap:conclusiones}
+\section{Consecución de los objetivos}
+Se ha construido un sistema que lleva una petición de voz hasta el movimiento del robot, en interiores y exteriores (O1 y O2). El modo pseudo-guiado (O3) y la búsqueda de objetos (O4) funcionan, y ambos se han completado también con la física de Isaac Sim, la búsqueda con dos de tres objetos. La ayuda en los cruces (O5) ha funcionado de principio a fin en una calle simulada, aunque su percepción no basta para la calle real. La parada (O6) es independiente de Nav2 y actúa sobre todos los modos. El robot avisa de giros, distancia y obstáculos (O7), y el comportamiento se ha medido con repeticiones y fallos provocados (O8).
+
+\section{Lecciones aprendidas}
+\textbf{Un solo punto de control simplifica la seguridad.} Concentrar el movimiento en un único nodo ha sido la decisión de diseño más útil. Permite razonar sobre la seguridad en un solo lugar y añadir funciones sin repetir la lógica de parada.
+
+\textbf{Cumplir las reglas no equivale a ser seguro.} El asistente de cruces superaba todas sus pruebas y, aun así, la simulación masiva mostró que habría provocado conflictos en casi la mitad de los cruces sin semáforo. Las pruebas comprobaban lo que se había pensado; hacía falta otra que cuestionara la idea de partida.
+
+\textbf{Los fallos viven en las uniones.} Cada módulo funcionaba por separado. Los errores más graves surgieron por mensajes que llegaban en otro orden, relojes distintos o procesos que se recuperaban a destiempo.
+
+\textbf{Las métricas de una red no describen el sistema.} Un detector con un mAP50 de 0,883 no veía ni un semáforo desde el otro lado de la calle, porque en sus imágenes de prueba eran mucho más grandes.
+
+\textbf{Repetir descubre lo que una prueba oculta.} Varios defectos solo aparecían una de cada diez veces, según el instante en que llegaba un mensaje. Con una única ejecución correcta se habrían dado por buenos.
+
+\section{Competencias}
+\pendiente{apartado obligatorio según el reglamento de la EIF: relacionar las competencias del grado aplicadas y las adquiridas. Borrador a revisar:}
+\begin{itemize}
+\item \textbf{Aplicadas}: programación en C++ y Python, sistemas distribuidos con ROS~2, navegación, visión artificial y control.
+\item \textbf{Adquiridas}: árboles de comportamiento, despliegue de redes con ONNX, cartografía geoespacial, evaluación estadística de sistemas robóticos y diseño centrado en la seguridad.
+\end{itemize}
+
+\section{Trabajo futuro}
+A corto plazo, el paso natural es ejecutar el plan de ensayos de la sección~\ref{sec:plan} con el Go2 físico. Después se abren varias líneas:
+\begin{itemize}
+\item \textbf{Personas usuarias.} Diseñar con ellas la evaluación, y medir si entienden los avisos y confían en la medida justa.
+\item \textbf{Alcance.} Añadir un sensor de largo alcance y estimar el tiempo disponible para cruzar, en lugar de exigir una calle vacía.
+\item \textbf{Segundo carril.} Comprobar que se detienen los coches de todos los carriles, no solo uno.
+\item \textbf{Semáforos.} Reunir datos españoles, asociar cada semáforo con su paso y estudiar los que emiten información por radio.
+\item \textbf{Terreno.} Detectar bordillos y escalones, que la heurística de color y el LiDAR horizontal no distinguen.
+\item \textbf{Acompañamiento.} Comprobar que la persona sigue al robot y adaptar la velocidad, y estudiar la unión física entre ambos.
+\item \textbf{Reconocimiento.} Decir qué objeto se ha encontrado y pedir confirmación si hay dudas, para evitar confusiones como la de la cama y el sofá.
+\item \textbf{Diálogo.} Medir la comprensión con voz real y evaluar la detección de puertas.
+\end{itemize}

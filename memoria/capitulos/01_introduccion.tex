@@ -1,0 +1,48 @@
+\chapter{Introducción}\label{cap:intro}
+\section{Contexto y motivación}
+Ir a la farmacia, encontrar una silla libre en una sala de espera o cruzar una calle son tareas que una persona vidente resuelve casi sin pensar. Quien no ve tiene que resolver cada una por separado: saber hacia dónde ir, evitar lo que se interpone en el camino y reconocer el lugar o el objeto que buscaba. Las ayudas tradicionales cubren solo una parte. El bastón blanco informa del terreno inmediato, a un metro escaso. El perro guía esquiva obstáculos y se detiene ante un bordillo, pero no conoce la ruta: es la persona quien la recuerda y da las órdenes.
+
+El perro guía tiene además un límite de disponibilidad. La Fundación ONCE del Perro Guía cifra en cerca de 1.000 los perros en activo en España~\cite{fopg2026}. Su crianza y adiestramiento son largos, su vida laboral es limitada y no todas las personas pueden o quieren convivir con un animal.
+
+Los robots cuadrúpedos comerciales han alcanzado en pocos años una movilidad que los hace interesantes para este problema. Caminan por el mismo terreno que una persona, llevan sensores que perciben a varios metros y pueden consultar un mapa o una dirección postal. Les falta lo que un perro guía aporta de forma natural: criterio ante lo imprevisto y una comunicación clara con quien lo lleva.
+
+Este trabajo presenta \textbf{Nico}, un sistema software que convierte un robot cuadrúpedo Unitree Go2 en un robot guía. La persona le habla, el robot interpreta la petición, calcula la ruta y la acompaña. Un anillo inalámbrico con un pequeño joystick permite pararlo, confirmar sus propuestas o marcar la dirección con una sola mano. Nico se plantea como una ayuda complementaria: no pretende sustituir al perro guía ni al criterio de quien lo usa.
+
+\section{Planteamiento del problema}
+Construir un robot guía no consiste solo en navegar de un punto a otro. Un robot de reparto puede detenerse, dar un rodeo o fallar sin consecuencias graves. Un robot guía lleva a una persona que confía en él y que no puede comprobar visualmente lo que hace. De ahí se derivan cuatro problemas que recorren toda la memoria:
+
+\begin{description}
+\item[Integración.] Voz, planificación, visión, mapas y control suelen desarrollarse por separado. Aquí deben funcionar a la vez y sin contradecirse: la visión no puede ordenar avanzar mientras la persona ha pedido parar.
+\item[Control compartido.] La persona debe poder intervenir en cualquier momento, y su orden tiene que imponerse a la del robot de forma inmediata.
+\item[Incertidumbre.] Los sensores y las redes neuronales fallan. El sistema necesita saber qué hacer cuando no ve, no entiende o no está seguro.
+\item[Explicación.] Una parada sin explicación desorienta. Quien no ve necesita que el robot diga qué ocurre: que hay un obstáculo, que se acerca un giro o que el semáforo sigue en rojo.
+\end{description}
+
+\section{Enfoque}\label{sec:enfoque}
+El diseño parte de una idea: \emph{la persona decide y el robot ejecuta}. De ella salen tres reglas que condicionan el resto del trabajo:
+\begin{enumerate}
+\item La parada de emergencia tiene prioridad sobre cualquier otra función.
+\item Ante la duda, el robot no avanza y explica por qué.
+\item Las acciones con riesgo, como cruzar una calle, requieren una confirmación expresa.
+\end{enumerate}
+
+Estas reglas tienen consecuencias técnicas concretas. La primera obliga a que un único componente controle el movimiento. La segunda exige que cada sensor tenga una caducidad: un dato antiguo se trata como si no existiera. La tercera impide que una red neuronal, por buena que sea, pueda iniciar un cruce por su cuenta.
+
+\section{Contribuciones}\label{sec:contribuciones}
+Las aportaciones principales de este trabajo son las siguientes:
+\begin{itemize}
+\item Una arquitectura de control compartido en la que todas las órdenes de velocidad atraviesan un único nodo, que arbitra entre autonomía, modo pseudo-guiado y parada, y que detecta la caída de cualquiera de los demás componentes.
+\item Misiones expresadas como árboles de comportamiento que se pueden interrumpir, reanudar y cancelar sin perder el destino.
+\item Un modo pseudo-guiado que conserva la dirección que marca la persona mientras el robot esquiva los obstáculos.
+\item Una búsqueda activa de objetos que elige desde dónde mirar según la superficie nueva que quedaría a la vista.
+\item Un asistente de cruces que combina paso de cebra, semáforo y tráfico, y un análisis cuantitativo de cuándo \emph{no} se debe usar.
+\item Un banco de pruebas en tres niveles, desde pruebas unitarias hasta simulación física con cámara y LiDAR, que ha permitido encontrar y corregir fallos que no aparecían al probar cada pieza por separado.
+\end{itemize}
+
+\section{Alcance y limitaciones}
+El desarrollo y todas las pruebas que se presentan se realizan en simulación. El código contempla el paso al robot físico (capítulo~\ref{cap:real}), pero esos ensayos no forman parte de los resultados. Tampoco se han hecho pruebas con personas ciegas.
+
+El sistema \textbf{no está preparado para guiar a una persona ciega en la vía pública}. Los capítulos~\ref{cap:cruces} y~\ref{cap:resultados} detallan los motivos con datos.
+
+\section{Estructura de la memoria}
+El capítulo~\ref{cap:objetivos} fija los objetivos, los requisitos y el método de trabajo. El~\ref{cap:arte} revisa los trabajos relacionados y el~\ref{cap:plataforma} describe el robot, el simulador y las herramientas. El~\ref{cap:diseno} explica la arquitectura y cada una de las funciones, y el~\ref{cap:cruces} se dedica a los cruces, la parte más delicada. El~\ref{cap:resultados} recoge los experimentos y el~\ref{cap:real} plantea el paso al robot real. El~\ref{cap:impacto} analiza el impacto y la responsabilidad, y el~\ref{cap:conclusiones} cierra con las conclusiones. Los anexos contienen el manual de uso y el material en línea.
