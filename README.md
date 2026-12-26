@@ -204,11 +204,12 @@ El arranque paso a paso está en [`docs/comandos.md`](docs/comandos.md).
 ## Pruebas
 
 ```bash
-scripts/pruebas.sh        # unitarias, menos de un minuto y sin simulador
+scripts/pruebas.sh             # unitarias, menos de un minuto
+scripts/pruebas.sh --bancos    # Nico y Nav2 completos en un cruce y en una misión exterior, sin simulador
 ```
 
 En cada cambio, la [integración continua](.github/workflows/ci.yml) instala Nico desde cero en un Ubuntu limpio, compila los paquetes y pasa las
-pruebas. Los bancos que mueven al robot simulado se explican en [`docs/comandos.md`](docs/comandos.md#pruebas).
+dos. El resto de bancos se explica en [`docs/comandos.md`](docs/comandos.md#pruebas).
 
 ## Licencia y créditos
 

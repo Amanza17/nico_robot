@@ -49,7 +49,9 @@ jobs:
     name: ROS 2 Jazzy, compilar y probar
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    container: ros:jazzy-ros-base
+    container:
+      image: ros:jazzy-ros-base
+      options: --shm-size=2g
     env:
       DEBIAN_FRONTEND: noninteractive
     steps:
@@ -63,3 +65,5 @@ jobs:
         run: scripts/instalar.sh
       - name: Pruebas unitarias
         run: scripts/pruebas.sh
+      - name: Un cruce y una misión exterior, sin simulador
+        run: scripts/pruebas.sh --bancos
