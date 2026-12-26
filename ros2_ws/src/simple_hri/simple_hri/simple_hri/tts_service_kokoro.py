@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+
+import os
+import uuid
+
+# Configurar caché de transformers ANTES de importar
+cache_dir = os.path.abspath(os.path.join(os.getcwd(), 'models'))
+os.makedirs(cache_dir, exist_ok=True)
+os.environ['HF_HOME'] = cache_dir
+
+import torch
+import numpy as np
+import rclpy
+from rclpy.node import Node
+from kokoro import KPipeline
+import soundfile as sf
+# Import your custom service interface
+from simple_hri_interfaces.srv import Speech
+from sound_play.libsoundplay import SoundClient
+from audio_send_interfaces.srv import SendAudio
+
+class HFTTSService(Node):
+    def __init__(self):
+        super().__init__("tts_srv_node")
+
+        # Parameters
+        self.declare_parameter('lang_code', 'e') 
+        self.declare_parameter('volume', 1.0)
+        self.declare_parameter('use_gpu', False) # New param to toggle GPU
+        self.declare_parameter('play_sound', True) # If True, use SoundClient to play audio. If False, publish audio data.
+        self.declare_parameter("voice", "em_alex") #ef_dora em_alex em_santa
+        self.declare_parameter("speed", 1.0)
+
+        self.voice = self.get_parameter("voice").value
+        self.speed = self.get_parameter("speed").value
+
+        
+
+        lang_code = self.get_parameter('lang_code').get_parameter_value().string_value
+        self.volume = self.get_parameter('volume').get_parameter_value().double_value
+        use_gpu = self.get_parameter('use_gpu').get_parameter_value().bool_value
+        self.play_sound = self.get_parameter('play_sound').get_parameter_value().bool_value
+
+        if not self.play_sound:
+            self.get_logger().info("TTS Service configured to PUBLISH audio data instead of playing it.")
+            self.audio_send_client = self.create_client(SendAudio, '/trigger_audio_send')
+        else:
+            self.get_logger().info("TTS Service configured to PLAY audio via SoundClient.")
+
+        # Device selection
+        self.device = -1 # CPU
+        if use_gpu and torch.cuda.is_available():
+            self.device = 0 # First GPU
+            self.get_logger().info("CUDA detected. Using GPU for inference.")
+        elif use_gpu:
+            self.get_logger().warn("GPU requested but CUDA not available. Falling back to CPU.")
+
+        model_id = f"facebook/mms-tts-{lang_code}"
+        self.get_logger().info("Loading Kokoro Spanish model...")
+        
+        try:
+            self.synthesizer = KPipeline(lang_code="e",device="cpu",)
+        except Exception as e:
+            self.get_logger().error(f"Failed to load Kokoro model: {e}. Exiting.")
+            exit(1)
+
+        # Initialize Sound Client
+        self.sound_handle_b = SoundClient(self, blocking=False)
+
+        # Create Service
+        self.srv = self.create_service(Speech, "tts_service", self.tts_callback)
+        
+        self.get_logger().info("TTSService (Kokoro) initialized.")
+
+    def tts_callback(self, sRequest, sResponse):
+        reqText = sRequest.text.strip()
+        
+        if not reqText:
+            sResponse.success = False
+            sResponse.debug = "Empty text provided"
+            self.get_logger().warn(sResponse.debug)
+            return sResponse
+
+        self.get_logger().info(f"Processing TTS: '{reqText[:20]}...'")
+
+        try:
+            # 1. Inference
+            chunks = []
+
+            for _, _, audio in self.synthesizer(
+                reqText,
+                voice=self.voice,
+                speed=self.speed,
+            ):
+                chunks.append(np.asarray(audio, dtype=np.float32).squeeze())
+
+            if not chunks:
+                raise RuntimeError("Kokoro no generó audio")
+
+            audio_data = np.concatenate(chunks)
+            sampling_rate = 24000
+
+
+            # 2. Data Normalization (Ensure float32 is within -1.0 to 1.0)
+            # HF output is usually correct, but Transpose if necessary
+            if audio_data.ndim > 1:
+                audio_data = audio_data.T
+            
+            # 3. Create Unique Filename to avoid race conditions
+            unique_filename = f"tts_{uuid.uuid4().hex}.wav"
+            output_path = os.path.join("/tmp", unique_filename)
+
+            # 4. Write WAV
+            sf.write(output_path, audio_data, sampling_rate)
+            
+            # 5. Play via SoundClient
+            # Ensure sound_play node can access /tmp
+            if self.play_sound:
+                self.sound_handle_b.playWave(output_path, self.volume)
+
+            else:
+                if self.audio_send_client.service_is_ready():
+                    send_req = SendAudio.Request()
+                    send_req.file_path = output_path
+                    
+                    self.audio_send_client.call_async(send_req)
+                    
+                else:
+                    self.get_logger().warn("Audio send service not available.")
+
+            sResponse.success = True
+            sResponse.debug = f"Generated {output_path} via Kokoro"
+            
+            # Optional: Clean up old files (garbage collection logic could go here)
+
+        except Exception as e:
+            self.get_logger().error(f"TTS Inference/Playback failed: {e}")
+            sResponse.success = False
+            sResponse.debug = str(e)
+
+        return sResponse
+    
+def main():
+    rclpy.init()
+    try:
+        tts_service = HFTTSService()
+        rclpy.spin(tts_service)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if rclpy.ok():
+            rclpy.shutdown()
+
+if __name__ == "__main__":
+    main()
