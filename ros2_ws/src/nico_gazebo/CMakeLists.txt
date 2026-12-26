@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(nico_gazebo)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY launch config worlds DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/joint_command_bridge.py scripts/bridge.py scripts/camera_follow.py DESTINATION lib/${PROJECT_NAME})
+ament_package()

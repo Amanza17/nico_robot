@@ -1,0 +1,20 @@
+# Opposite bounding-box corners, WGS84 degrees.
+float64 latitude_a
+float64 longitude_a
+float64 latitude_b
+float64 longitude_b
+float64 resolution
+float64 expansion_m
+bool use_satellite
+# Prepare shared data instead of generating a map, or reuse an existing cache.
+bool prepare_cache
+string cache_path
+---
+bool success
+string message
+string map_yaml_path
+string cache_path
+---
+# Stage progress from 0 to 1, not a download percentage.
+float32 progress
+string stage

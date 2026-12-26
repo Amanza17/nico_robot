@@ -1,0 +1,33 @@
+go2_cmdvel_controller:
+  ros__parameters:
+    cmd_vel_topic: /cmd_vel
+    joint_command_topic: /joint_command
+    publish_rate: 100.0
+    gait_frequency: 2.8
+    duty_factor: 0.55
+    step_height: 0.15
+    stride_gain: 0.80  # calibrado 2026-12-23: con 1.50 andaba a casi el doble y caia al girar
+    nominal_height: 0.285
+    nominal_lateral: 0.0
+    hip_length: 0.0955
+    thigh_length: 0.213
+    calf_length: 0.213
+    body_half_length: 0.1934
+    body_half_width: 0.0465
+    max_linear_x: 0.95
+    max_linear_y: 0.45
+    max_angular_z: 1.5
+    command_timeout: 0.75
+    command_filter_tau: 0.10
+    max_joint_speed: 18.0
+    max_command_accel: 2.5
+    max_command_decel: 3.5
+    max_command_angular_accel: 5.0
+    joint_names:
+      [FL_hip_joint, FL_thigh_joint, FL_calf_joint,
+       FR_hip_joint, FR_thigh_joint, FR_calf_joint,
+       RL_hip_joint, RL_thigh_joint, RL_calf_joint,
+       RR_hip_joint, RR_thigh_joint, RR_calf_joint]
+    # Cambia signos/offsets si el USD de Isaac usa ejes articulares distintos.
+    joint_signs: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    joint_offsets: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]

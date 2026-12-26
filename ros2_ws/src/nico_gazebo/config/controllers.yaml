@@ -1,0 +1,25 @@
+# Leg controllers of the simulated Go2. Torque and speed limits are those of the URDF:
+# 23.7 Nm and 30.1 rad/s in hip and thigh, 45.43 Nm and 15.7 rad/s in the calf.
+controller_manager:
+  ros__parameters:
+    use_sim_time: true
+    update_rate: 250   # one per physics step (4 ms)
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    legs_controller:
+      type: forward_command_controller/ForwardCommandController
+
+gz_ros_control:
+  ros__parameters:
+    use_sim_time: true
+    position_proportional_gain: 0.15   # fraction of the error corrected in every step
+    hold_joints: true
+
+legs_controller:
+  ros__parameters:
+    use_sim_time: true
+    interface_name: position
+    joints: [FL_hip_joint, FL_thigh_joint, FL_calf_joint,
+             FR_hip_joint, FR_thigh_joint, FR_calf_joint,
+             RL_hip_joint, RL_thigh_joint, RL_calf_joint,
+             RR_hip_joint, RR_thigh_joint, RR_calf_joint]

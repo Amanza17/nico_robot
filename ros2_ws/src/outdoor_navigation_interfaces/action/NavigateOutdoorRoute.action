@@ -1,0 +1,10 @@
+# Route received from a BT or route planner.
+# For now this is intentionally a string so it can carry the raw GetRoute output.
+string route
+---
+bool success
+string message
+---
+uint32 current_index
+uint32 total_points
+string current_coordinate

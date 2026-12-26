@@ -1,0 +1,9 @@
+# Differences with go2.yaml, which was calibrated in Isaac. Measured 2026-12-24 in the world "llano": the dog does
+# what it is asked within 0.03 m/s and 0.02 rad/s from -0.3 to 0.8 m/s and up to 1.2 rad/s.
+go2_cmdvel_controller:
+  ros__parameters:
+    stride_gain: 0.60        # equal to duty_factor: the feet do not slip here
+    duty_factor: 0.60
+    gait_frequency: 3.0
+    step_height: 0.09        # with 0.15 the motors saturate and it falls when turning or going back
+    yaw_half_width: 0.142    # body_half_width + hip_length

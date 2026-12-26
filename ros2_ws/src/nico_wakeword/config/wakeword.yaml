@@ -1,0 +1,10 @@
+wakeword_node:
+  ros__parameters:
+    topic: /speech_detect/wakeword
+    word: nico
+    model_path: ""
+    sample_rate: 16000
+    block_size: 1280
+    threshold: 0.5
+    cooldown_sec: 2.0
+    device: -1
