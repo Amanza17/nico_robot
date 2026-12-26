@@ -1,0 +1,122 @@
+diff --git a/include/go2_driver/go2_driver.hpp b/include/go2_driver/go2_driver.hpp
+index aad7ff6..82e5861 100644
+--- a/include/go2_driver/go2_driver.hpp
++++ b/include/go2_driver/go2_driver.hpp
+@@ -142,7 +142,12 @@ private:
+   tf2_ros::TransformBroadcaster tf_broadcaster_;
+   sensor_msgs::msg::Joy joy_state_;
+ 
+-  bool odom_published_{false};
++  void watch_cmd_vel();
++
++  rclcpp::TimerBase::SharedPtr watchdog_;
++  std::chrono::steady_clock::time_point last_cmd_vel_;
++  double cmd_vel_timeout_{0.5};
++  bool moving_{false};
+ };
+ 
+ }  // namespace go2_driver
+diff --git a/launch/go2_driver.launch.py b/launch/go2_driver.launch.py
+index fb2e547..908b56c 100644
+--- a/launch/go2_driver.launch.py
++++ b/launch/go2_driver.launch.py
+@@ -12,6 +12,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
++from ament_index_python.packages import PackageNotFoundError, get_package_prefix
+ from launch import LaunchDescription
+ from launch_ros.actions import ComposableNodeContainer, Node
+ from launch_ros.descriptions import ComposableNode
+@@ -54,6 +55,11 @@ def generate_launch_description():
+ 
+     ld = LaunchDescription()
+     ld.add_action(container)
+-    ld.add_action(pointclod_to_laserscan_cmd)
++    # Optional: robot_nico brings its own cloud_to_scan node.
++    try:
++        get_package_prefix('pointcloud_to_laserscan')
++        ld.add_action(pointclod_to_laserscan_cmd)
++    except PackageNotFoundError:
++        pass
+ 
+     return ld
+diff --git a/src/go2_driver/go2_driver.cpp b/src/go2_driver/go2_driver.cpp
+index beb5804..8d38642 100644
+--- a/src/go2_driver/go2_driver.cpp
++++ b/src/go2_driver/go2_driver.cpp
+@@ -65,6 +65,11 @@ Go2Driver::Go2Driver(
+   cmd_vel_sub_ = create_subscription<geometry_msgs::msg::Twist>(
+     "cmd_vel", 10, std::bind(&Go2Driver::cmd_vel_callback, this, std::placeholders::_1));
+ 
++  // If whoever sends cmd_vel dies while the robot walks, nobody else would tell it to stop.
++  cmd_vel_timeout_ = declare_parameter("cmd_vel_timeout", 0.5);
++  watchdog_ = create_wall_timer(
++    std::chrono::milliseconds(50), std::bind(&Go2Driver::watch_cmd_vel, this));
++
+   set_body_height_service_ =
+     this->create_service<go2_interfaces::srv::BodyHeight>(
+     "body_height",
+@@ -151,21 +156,18 @@ void Go2Driver::publish_pose_stamped(const geometry_msgs::msg::PoseStamped::Shar
+   transform.transform.rotation.w = msg->pose.orientation.w;
+   tf_broadcaster_.sendTransform(transform);
+ 
+-  if (!odom_published_) {
+-    nav_msgs::msg::Odometry odom;
+-    odom.header.stamp = now();
+-    odom.header.frame_id = "odom";
+-    odom.child_frame_id = "base_link";
+-    odom.pose.pose.position.x = msg->pose.position.x;
+-    odom.pose.pose.position.y = msg->pose.position.y;
+-    odom.pose.pose.position.z = msg->pose.position.z + 0.07;
+-    odom.pose.pose.orientation.x = msg->pose.orientation.x;
+-    odom.pose.pose.orientation.y = msg->pose.orientation.y;
+-    odom.pose.pose.orientation.z = msg->pose.orientation.z;
+-    odom.pose.pose.orientation.w = msg->pose.orientation.w;
+-    odom_pub_->publish(odom);
+-    odom_published_ = true;
+-  }
++  nav_msgs::msg::Odometry odom;
++  odom.header.stamp = now();
++  odom.header.frame_id = "odom";
++  odom.child_frame_id = "base_link";
++  odom.pose.pose.position.x = msg->pose.position.x;
++  odom.pose.pose.position.y = msg->pose.position.y;
++  odom.pose.pose.position.z = msg->pose.position.z + 0.07;
++  odom.pose.pose.orientation.x = msg->pose.orientation.x;
++  odom.pose.pose.orientation.y = msg->pose.orientation.y;
++  odom.pose.pose.orientation.z = msg->pose.orientation.z;
++  odom.pose.pose.orientation.w = msg->pose.orientation.w;
++  odom_pub_->publish(odom);
+ }
+ 
+ void Go2Driver::joy_callback(const sensor_msgs::msg::Joy::SharedPtr msg)
+@@ -190,8 +192,28 @@ void Go2Driver::publish_joint_states(const unitree_go::msg::LowState::SharedPtr
+   joint_state_pub_->publish(joint_state);
+ }
+ 
++void Go2Driver::watch_cmd_vel()
++{
++  const std::chrono::duration<double> age = std::chrono::steady_clock::now() - last_cmd_vel_;
++  if (moving_ && age.count() > cmd_vel_timeout_) {
++    unitree_api::msg::Request req;
++    req.header.identity.api_id = static_cast<int>(go2_driver::Mode::StopMove);
++    request_pub_->publish(req);
++    moving_ = false;
++    RCLCPP_WARN(get_logger(), "No cmd_vel for %.2f s: stopping the robot", age.count());
++  }
++}
++
+ void Go2Driver::cmd_vel_callback(const geometry_msgs::msg::Twist::SharedPtr msg)
+ {
++  if (!std::isfinite(msg->linear.x) || !std::isfinite(msg->linear.y) ||
++    !std::isfinite(msg->angular.z))
++  {
++    return;  // Not valid JSON for the robot; the watchdog will stop it if this goes on.
++  }
++  last_cmd_vel_ = std::chrono::steady_clock::now();
++  moving_ = msg->linear.x != 0.0 || msg->linear.y != 0.0 || msg->angular.z != 0.0;
++
+   nlohmann::json js;
+   js["x"] = msg->linear.x;
+   js["y"] = msg->linear.y;

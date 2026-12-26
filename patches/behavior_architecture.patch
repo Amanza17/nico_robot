@@ -1,0 +1,109 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 70487e3..5070f67 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -14,8 +14,8 @@ find_package(rclcpp_lifecycle REQUIRED)
+ find_package(behaviortree_cpp REQUIRED)
+ find_package(std_msgs REQUIRED)
+ find_package(yaml-cpp REQUIRED)
+-find_package(llm_planner_interfaces REQUIRED)
+-find_package(llm_bt_builder REQUIRED)
++# find_package(llm_planner_interfaces REQUIRED)
++# find_package(llm_bt_builder REQUIRED)
+ 
+ set(dependencies
+   rclcpp
+@@ -68,13 +68,13 @@ install(DIRECTORY config/
+ # Generic mission executor (YAML-configured, supports both fixed and LLM modes)
+ add_executable(mission_executor
+   src/mission_executor.cpp
+-  src/llm_plan_orchestrator.cpp
++  # src/llm_plan_orchestrator.cpp
+   src/yaml_utils.cpp
+   src/examples/restaurant_orchestrator.cpp
+   src/examples/simple_orchestrator.cpp
+ )
+ target_link_libraries(mission_executor ${PROJECT_NAME} yaml-cpp)
+-ament_target_dependencies(mission_executor ${dependencies} llm_planner_interfaces llm_bt_builder)
++ament_target_dependencies(mission_executor ${dependencies})
+ 
+ install(TARGETS mission_executor
+   DESTINATION lib/${PROJECT_NAME}
+@@ -107,6 +107,7 @@ install(TARGETS simple_example
+   DESTINATION lib/${PROJECT_NAME}
+ )
+ 
++#[[
+ # LLM-driven plan executor
+ add_executable(llm_plan_executor
+   src/llm_plan_executor_main.cpp
+@@ -128,6 +129,7 @@ ament_target_dependencies(start_mission rclcpp llm_planner_interfaces)
+ install(TARGETS start_mission
+   DESTINATION lib/${PROJECT_NAME}
+ )
++]]
+ 
+ if(BUILD_TESTING)
+   find_package(ament_lint_auto REQUIRED)
+diff --git a/package.xml b/package.xml
+index 5d796c3..647f784 100644
+--- a/package.xml
++++ b/package.xml
+@@ -16,8 +16,11 @@
+   <depend>std_msgs</depend>
+   <exec_depend>social_bt_nodes</exec_depend>
+   <depend>yaml-cpp</depend>
++  
++  <!--
+   <depend>llm_planner_interfaces</depend>
+   <depend>llm_bt_builder</depend>
++  -->
+   
+   <test_depend>ament_lint_auto</test_depend>
+   <test_depend>ament_lint_common</test_depend>
+diff --git a/src/behavior_architecture/base_orchestrator.cpp b/src/behavior_architecture/base_orchestrator.cpp
+index c1e7e4c..8bbb8e1 100644
+--- a/src/behavior_architecture/base_orchestrator.cpp
++++ b/src/behavior_architecture/base_orchestrator.cpp
+@@ -49,6 +49,9 @@ BaseOrchestrator::status_callback(std_msgs::msg::String::UniquePtr msg)
+   // Reset status if behavior was deactivated
+   if (last_status_ == "DEACTIVATED") {
+     last_status_ = "";
++    // The next behavior may end in its first tick with the same result as this one. Without this it did not count as
++    // finished, and Nico stayed deaf when the voice services started a few seconds late.
++    status_received_ = "";
+   }
+ }
+ 
+diff --git a/src/behavior_architecture/behavior_runner.cpp b/src/behavior_architecture/behavior_runner.cpp
+index e5e9de6..8799435 100644
+--- a/src/behavior_architecture/behavior_runner.cpp
++++ b/src/behavior_architecture/behavior_runner.cpp
+@@ -129,7 +129,13 @@ BehaviorRunner::on_activate(const rclcpp_lifecycle::State & /* previous_state */
+     RCLCPP_DEBUG(get_logger(), "BT created from XML");
+   }
+ 
+-  cout_logger_ = std::make_unique<BT::StdCoutLogger>(tree_);
++  // Reactive trees change dozens of nodes per tick: log_transitions:=false keeps the console readable.
++  if (!has_parameter("log_transitions")) {
++    declare_parameter("log_transitions", true);
++  }
++  if (get_parameter("log_transitions").as_bool()) {
++    cout_logger_ = std::make_unique<BT::StdCoutLogger>(tree_);
++  }
+ 
+   status_pub_->on_activate();
+ 
+diff --git a/src/mission_executor.cpp b/src/mission_executor.cpp
+index aecf7f3..9f898d2 100644
+--- a/src/mission_executor.cpp
++++ b/src/mission_executor.cpp
+@@ -20,7 +20,7 @@
+ #include "behavior_architecture/config_parser.hpp"
+ #include "behavior_architecture/behavior_runner.hpp"
+ #include "behavior_architecture/orchestrator_factory.hpp"
+-#include "behavior_architecture/llm_plan_orchestrator.hpp"
++// #include "behavior_architecture/llm_plan_orchestrator.hpp"
+ 
+ // Include all orchestrator implementations to trigger registration
+ #include "behavior_architecture/examples/restaurant_orchestrator.hpp"

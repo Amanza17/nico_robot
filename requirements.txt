@@ -1,0 +1,8 @@
+# Python del sistema (3.12), lo que no instala rosdep. Se usa desde scripts/instalar.sh.
+numpy<2                # los paquetes de ROS 2 Jazzy están compilados con NumPy 1
+onnxruntime            # detectores
+openwakeword==0.4.0    # «Oye, Nico»; las versiones posteriores cambian la API
+sounddevice            # micrófono
+webrtcvad              # detección de voz
+faster-whisper         # transcripción local
+piper-tts              # voz de Nico

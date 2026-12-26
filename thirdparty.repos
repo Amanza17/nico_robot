@@ -1,0 +1,59 @@
+# Código de terceros. Se descarga en ros2_ws/src/thirdparty con scripts/terceros.sh, que además aplica patches/.
+# Las versiones son commits concretos: varios de estos repositorios siguen cambiando.
+repositories:
+  # Misiones: orquestador y ejecución de los árboles de comportamiento
+  thirdparty/behavior_architecture:
+    type: git
+    url: https://github.com/geriabot/behavior_architecture.git
+    version: 8f64f507ea97135a7c96e858ad1c1fa22844a569
+  # Interfaces de percepción, voz y palabra clave
+  thirdparty/simple_perception:
+    type: git
+    url: https://github.com/rodperex/simple_perception.git
+    version: 5a2b913842dfab4f85340e09077cf0f063a9129e
+  thirdparty/yolo_ros:
+    type: git
+    url: https://github.com/mgonzs13/yolo_ros.git
+    version: 61c9cf363403d1eaa360c8f12f6bcfe7ca993c7f
+  thirdparty/speech_action_interfaces:
+    type: git
+    url: https://github.com/rshorton/speech_action_interfaces.git
+    version: e4387df882bcefd6a9f64d60c8f224ba947e33a1
+  thirdparty/audio_common:
+    type: git
+    url: https://github.com/rodperex/audio_common.git
+    version: 18f8ddb5ff9ac698e70b1efc099ad802d05bd1ea
+  # Modelos de lenguaje
+  thirdparty/DialoStack:
+    type: git
+    url: https://github.com/aquintan4/DialoStack.git
+    version: a26b066659ce4319b92ed4cec94330964404b446
+  # Unitree Go2: descripción (también para Gazebo) y driver del robot real
+  thirdparty/go2/go2_description:
+    type: git
+    url: https://github.com/Unitree-Go2-Robot/go2_description.git
+    version: 8bd6717ff0c7b5ca388c0e10e426dd9ad873ceaf
+  thirdparty/go2/go2_driver:
+    type: git
+    url: https://github.com/Unitree-Go2-Robot/go2_driver.git
+    version: 5a921a7df9b84b433cb5f62ab38ae4c553d39249
+  thirdparty/go2/go2_interfaces:
+    type: git
+    url: https://github.com/Unitree-Go2-Robot/go2_interfaces.git
+    version: 8a26a182952ab5cf3548f31169ff02a052718451
+  thirdparty/go2/go2_bringup:
+    type: git
+    url: https://github.com/Unitree-Go2-Robot/go2_bringup.git
+    version: 291ea596abe43f99361a7ccbc4073e6e680f7ceb
+  thirdparty/go2/go2_rviz:
+    type: git
+    url: https://github.com/Unitree-Go2-Robot/go2_rviz.git
+    version: adfb46c36ad114678ffb0507dcd008a4b9a5f988
+  thirdparty/go2/unitree_api:
+    type: git
+    url: https://github.com/Unitree-Go2-Robot/unitree_api.git
+    version: 31d307bf988eb8c800063155a1c67f13e15be144
+  thirdparty/go2/unitree_go:
+    type: git
+    url: https://github.com/Unitree-Go2-Robot/unitree_go.git
+    version: 989e069d72894c1da58526b458ed64fe163d8435

@@ -1,0 +1,39 @@
+diff --git a/ros2_llm_manager/config/params.yaml b/ros2_llm_manager/config/params.yaml
+index e376b82..0beeb4b 100644
+--- a/ros2_llm_manager/config/params.yaml
++++ b/ros2_llm_manager/config/params.yaml
+@@ -21,7 +21,7 @@ llm_manager_node:
+       host: "127.0.0.1"
+       port: 11434
+       # Model to pre-load into VRAM on startup.
+-      model: "llama3.2:3b"
++      model: "qwen2.5:3b"
+       # Request timeout in seconds for inference calls.
+       timeout: 120.0
+ 
+diff --git a/ros2_llm_manager/ros2_llm_manager/providers/gemini_provider.py b/ros2_llm_manager/ros2_llm_manager/providers/gemini_provider.py
+index 30932be..178f280 100644
+--- a/ros2_llm_manager/ros2_llm_manager/providers/gemini_provider.py
++++ b/ros2_llm_manager/ros2_llm_manager/providers/gemini_provider.py
+@@ -15,7 +15,7 @@ try:
+     from google.genai import types
+ 
+     _GEMINI_AVAILABLE = True
+-except ImportError:
++except Exception:  # an incompatible install must not take Ollama down too
+     _GEMINI_AVAILABLE = False
+ 
+ 
+diff --git a/ros2_llm_manager/ros2_llm_manager/providers/ollama_provider.py b/ros2_llm_manager/ros2_llm_manager/providers/ollama_provider.py
+index 63035a3..efcc976 100644
+--- a/ros2_llm_manager/ros2_llm_manager/providers/ollama_provider.py
++++ b/ros2_llm_manager/ros2_llm_manager/providers/ollama_provider.py
+@@ -93,6 +93,8 @@ class OllamaProvider(BaseProvider):
+             payload["options"] = {"num_predict": max_tokens}
+         if format_schema:
+             payload["format"] = format_schema
++            # Structured answers feed the robot: same sentence, same decision.
++            payload.setdefault("options", {})["temperature"] = 0
+ 
+         try:
+             if stream_callback is not None:
