@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revision:
+    name: Revisión rápida
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Errores de Python
+        run: |
+          pipx run flake8 --select=E9,F63,F7,F82 --show-source .
+      - name: Scripts de bash
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck --severity=error
+      - name: JSON, YAML y XML bien formados
+        run: |
+          sudo apt-get install -y -qq python3-yaml >/dev/null
+          /usr/bin/python3 scripts/revisar_ficheros.py
+
+  mapas:
+    name: Generador de mapas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Dependencias
+        run: pip install -q geopandas==1.1.* osmnx==2.1.* rasterio==1.4.* shapely==2.1.* pandas pillow pyogrio pyproj requests scipy
+      - name: Pruebas
+        working-directory: map_creator
+        run: python -m unittest
+
+  ros:
+    name: ROS 2 Jazzy, compilar y probar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: ros:jazzy-ros-base
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Herramientas
+        run: |
+          echo 'APT::Install-Recommends "false";' > /etc/apt/apt.conf.d/99sin-recomendados
+          apt-get update -qq
+          apt-get install -y -qq git python3-pip python3-pytest >/dev/null
+      - uses: actions/checkout@v7
+      - name: Instalar y compilar
+        run: scripts/instalar.sh
+      - name: Pruebas unitarias
+        run: scripts/pruebas.sh

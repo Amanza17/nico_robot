@@ -1,0 +1,32 @@
+name: Memoria
+
+on:
+  push:
+    branches: [main]
+    paths: [memoria/**, .github/workflows/memoria.yml]
+  pull_request:
+    paths: [memoria/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    name: Compilar el PDF
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: LaTeX
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends latexmk texlive-latex-extra texlive-fonts-recommended \
+            texlive-lang-spanish texlive-pictures lmodern tex-gyre cm-super >/dev/null
+      - name: Compilar
+        working-directory: memoria
+        run: latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+      - uses: actions/upload-artifact@v7
+        with:
+          name: memoria
+          path: memoria/main.pdf
