@@ -17,6 +17,7 @@
   <exec_depend>std_srvs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>simple_hri_interfaces</exec_depend>
+  <exec_depend>audio_send_interfaces</exec_depend>
   <exec_depend>ros2_llm_interfaces</exec_depend>
   <exec_depend>sound_play</exec_depend>
 

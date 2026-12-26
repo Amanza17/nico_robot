@@ -43,6 +43,7 @@
   <exec_depend>python3-pyproj</exec_depend>
   <exec_depend>joy</exec_depend>
   <exec_depend>nav2_rotation_shim_controller</exec_depend>
+  <exec_depend>nav2_regulated_pure_pursuit_controller</exec_depend>
   <exec_depend>social_bt_nodes</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
   <exec_depend>nav2_common</exec_depend>
@@ -62,6 +63,8 @@
   <exec_depend>easynav_system</exec_depend>
   <exec_depend>easynav_costmap_maps_manager</exec_depend>
   <exec_depend>easynav_costmap_planner</exec_depend>
+  <exec_depend>easynav_costmap_localizer</exec_depend>
+  <exec_depend>easynav_serest_controller</exec_depend>
   <exec_depend>ros2_llm_manager</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
