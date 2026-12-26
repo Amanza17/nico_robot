@@ -45,7 +45,7 @@ persona**, que lleva un anillo Bluetooth con el que confirma, cambia de modo o d
 ## Cómo funciona
 
 ```mermaid
-flowchart LR
+flowchart TB
     voz["<b>Voz</b><br>«Oye, Nico» · transcripción<br>clasificador + LLM local"] --> orq["<b>Orquestador</b><br>máquina de estados<br>y árboles de comportamiento"]
     orq --> rutas["<b>Rutas exteriores</b><br>OSRM · OpenStreetMap<br>ortofoto del IGN"]
     orq --> nav["<b>Nav2</b>"]
