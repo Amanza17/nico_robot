@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4" main_tree_to_execute="DebugOutdoorRoute">
+  <include path="crosswalk_mode.xml"/>
+  <BehaviorTree ID="DebugOutdoorRoute">
+    <Sequence>
+      <GetWorldCoordinates place="Calle De la amistad 44"
+                           city="Fuenlabrada"
+                           lat="{goal_x}"
+                           lon="{goal_y}"
+                           full_name="{full_name}"
+                           error_msg="{coord_error}"/>
+      <GetRoute lat="{goal_x}"
+                lon="{goal_y}"
+                coords="{coords}"
+                error_msg="{coord_error}"/>
+      <CrosswalkInterrupt>
+        <NavigateOutdoorRoute route="{coords}"
+                              action_name="/navigate_outdoor_route"
+                              server_timeout="5.0"
+                              timeout="14400.0"
+                              error_msg="{outdoor_error}"/>
+        <SubTree ID="CrosswalkMode" _autoremap="true"/>
+      </CrosswalkInterrupt>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Description of Node Models (used by Groot) -->
+  <TreeNodesModel>
+    <Control ID="CrosswalkInterrupt"
+             editable="true"/>
+    <Action ID="GetRoute"
+            editable="true">
+      <input_port name="lat"/>
+      <input_port name="lon"/>
+      <input_port name="coords"/>
+      <input_port name="error_msg"/>
+    </Action>
+    <Action ID="GetWorldCoordinates"
+            editable="true">
+      <input_port name="place"/>
+      <input_port name="city"/>
+      <input_port name="lat"/>
+      <input_port name="lon"/>
+      <input_port name="full_name"/>
+      <input_port name="error_msg"/>
+    </Action>
+    <Action ID="NavigateOutdoorRoute"
+            editable="true">
+      <input_port name="route"/>
+      <input_port name="action_name"/>
+      <input_port name="server_timeout"/>
+      <input_port name="timeout"/>
+      <output_port name="error_msg"/>
+    </Action>
+  </TreeNodesModel>
+
+</root>

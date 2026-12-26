@@ -1,0 +1,1 @@
+set-if-unset;FASTRTPS_DEFAULT_PROFILES_FILE;share/robot_nico/config/fastdds_big_clouds.xml

@@ -1,0 +1,24 @@
+# Magicsee R1 (anillo Bluetooth), calibrado el 2026-12-23 con joy_node.
+# Joystick digital: solo da -1, 0 o 1 (sin velocidad proporcional).
+# A y C activan dos indices a la vez; "index" es el primero y "also" el otro.
+device_name: "Magicsee R1"
+topic: /nico/ring/joy
+num_buttons: 12
+axes:
+  horizontal: {index: 0, left: 1.0, right: -1.0}
+  vertical: {index: 1, up: 1.0, down: -1.0}
+buttons:
+  a: {index: 4, also: 9}
+  b: {index: 0}
+  c: {index: 3, also: 8}
+  d: {index: 1}
+  circle: {index: 6}
+  back: {index: 7}
+# Evento de cada boton. Circulo y back paran; solo A vuelve a poner en marcha.
+functions:
+  circle: stop
+  back: stop
+  a: confirm
+  b: mode
+  c: cancel
+  d: describe

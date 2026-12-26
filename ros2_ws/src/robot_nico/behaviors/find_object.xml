@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Busqueda y guiado hasta un objeto. Vale en interior y exterior: solo usa el costmap,
+     las detecciones 3D y los frames object_navigation_frame / object_base_frame.
+     Entrada: {object_label}, clase del detector que da ResolveObject. -->
+<root BTCPP_format="4">
+  <!-- Mira al frente y luego gira sobre si mismo. -->
+  <BehaviorTree ID="LookAround">
+    <Fallback>
+      <GetObjectApproach target="{object_label}" frame_id="{object_navigation_frame}" base_frame="{object_base_frame}"
+                         timeout="2.0" x="{object_goal_x}" y="{object_goal_y}" yaw="{object_goal_yaw}"
+                         object_frame="{object_frame}" error_msg="{object_error}"/>
+      <RetryUntilSuccessful num_attempts="5">
+        <Sequence>
+          <NavSpin angle="1.05" timeout="15.0" error_msg="{nav_error}"/>
+          <GetObjectApproach target="{object_label}" frame_id="{object_navigation_frame}" base_frame="{object_base_frame}"
+                             timeout="2.0" x="{object_goal_x}" y="{object_goal_y}" yaw="{object_goal_yaw}"
+                             object_frame="{object_frame}" error_msg="{object_error}"/>
+        </Sequence>
+      </RetryUntilSuccessful>
+    </Fallback>
+  </BehaviorTree>
+
+  <!-- Si no lo ve desde aqui, visita otros puntos libres y conectados del mapa. -->
+  <BehaviorTree ID="FindObject">
+    <Sequence>
+      <Script code="visited := ''"/>
+      <Fallback>
+        <SubTree ID="LookAround" _autoremap="true"/>
+        <RetryUntilSuccessful num_attempts="6">
+          <Sequence>
+            <NextSearchPoint visited="{visited}" base_frame="{object_base_frame}"
+                             x="{search_x}" y="{search_y}" yaw="{search_yaw}" frame_id="{search_frame}"
+                             error_msg="{nav_error}"/>
+            <Speak text="Aquí no lo veo. Voy a mirar en otro sitio."/>
+            <ForceSuccess>
+              <NavigateTo x="{search_x}" y="{search_y}" yaw="{search_yaw}" frame_id="{search_frame}"
+                          timeout="90.0" error_msg="{nav_error}"/>
+            </ForceSuccess>
+            <SubTree ID="LookAround" _autoremap="true"/>
+          </Sequence>
+        </RetryUntilSuccessful>
+      </Fallback>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="GuideToObject">
+    <Sequence>
+      <RetryUntilSuccessful num_attempts="2">
+        <Sequence>
+          <SubTree ID="FindObject" _autoremap="true"/>
+          <Speak text="Lo he encontrado. Te llevo."/>
+          <NavigateTo x="{object_goal_x}" y="{object_goal_y}" yaw="{object_goal_yaw}"
+                      frame_id="{object_navigation_frame}" timeout="120.0" error_msg="{nav_error}"/>
+        </Sequence>
+      </RetryUntilSuccessful>
+      <!-- De cerca se mide mejor: corrige la posicion si aun lo ve. -->
+      <ForceSuccess>
+        <Sequence>
+          <GetObjectApproach target="{object_label}" frame_id="{object_navigation_frame}" base_frame="{object_base_frame}"
+                             timeout="3.0" x="{object_goal_x}" y="{object_goal_y}" yaw="{object_goal_yaw}"
+                             object_frame="{object_frame}" error_msg="{object_error}"/>
+          <NavigateTo x="{object_goal_x}" y="{object_goal_y}" yaw="{object_goal_yaw}"
+                      frame_id="{object_navigation_frame}" timeout="30.0" error_msg="{nav_error}"/>
+        </Sequence>
+      </ForceSuccess>
+      <Speak text="Hemos llegado. Lo tienes delante."/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Modelos de nodos para Groot -->
+  <TreeNodesModel>
+    <Action ID="ResolveObject">
+      <input_port name="object"/><input_port name="yaml_file"/><output_port name="label"/>
+    </Action>
+    <Action ID="NavSpin">
+      <input_port name="angle" default="0.8"/><input_port name="timeout" default="15.0"/>
+      <output_port name="error_msg"/>
+    </Action>
+    <Action ID="NextSearchPoint">
+      <input_port name="costmap_topic" default="/global_costmap/costmap"/>
+      <input_port name="base_frame" default="base"/><input_port name="view_range" default="5.0"/>
+      <input_port name="max_distance" default="15.0"/><inout_port name="visited"/>
+      <output_port name="x"/><output_port name="y"/><output_port name="yaw"/>
+      <output_port name="frame_id"/><output_port name="error_msg"/>
+    </Action>
+    <Decorator ID="CancelGuard"/>
+  </TreeNodesModel>
+</root>

@@ -3,8 +3,8 @@
 <package format="3">
   <name>robot_nico</name>
   <version>0.1.0</version>
-  <description>Example robot behavior package using behavior_architecture</description>
-  <maintainer email="your_email@example.com">Your Name</maintainer>
+  <description>Nico, a quadruped guide robot for blind people: missions, navigation, crossings and perception.</description>
+  <maintainer email="a.manzanares.2023@alumnos.urjc.es">Amanza17</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
@@ -15,12 +15,60 @@
   <depend>behavior_architecture</depend>
   <depend>yaml-cpp</depend>
   <depend>behaviortree_cpp</depend>
-  <exec_depend>dummy_bt_nodes</exec_depend>
   <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>simple_hri_interfaces</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>sensor_msgs_py</exec_depend>
+  <exec_depend>message_filters</exec_depend>
+  <exec_depend>vision_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>robot_localization</exec_depend>
+  <exec_depend>lifecycle_msgs</exec_depend>
+  <exec_depend>nav2_msgs</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>tf_transformations</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>outdoor_navigation_interfaces</exec_depend>
+  <exec_depend>map_creator_interfaces</exec_depend>
+  <exec_depend>action_msgs</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-shapely</exec_depend>
+  <exec_depend>python3-pyproj</exec_depend>
+  <exec_depend>joy</exec_depend>
+  <exec_depend>nav2_rotation_shim_controller</exec_depend>
+  <exec_depend>social_bt_nodes</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>nav2_common</exec_depend>
+  <exec_depend>nav2_controller</exec_depend>
+  <exec_depend>nav2_smoother</exec_depend>
+  <exec_depend>nav2_planner</exec_depend>
+  <exec_depend>nav2_behaviors</exec_depend>
+  <exec_depend>nav2_bt_navigator</exec_depend>
+  <exec_depend>nav2_waypoint_follower</exec_depend>
+  <exec_depend>nav2_velocity_smoother</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>nav2_map_server</exec_depend>
+  <exec_depend>nav2_navfn_planner</exec_depend>
+  <exec_depend>nav2_smac_planner</exec_depend>
+  <exec_depend>nav2_costmap_2d</exec_depend>
+  <exec_depend>dwb_core</exec_depend>
+  <exec_depend>easynav_system</exec_depend>
+  <exec_depend>easynav_costmap_maps_manager</exec_depend>
+  <exec_depend>easynav_costmap_planner</exec_depend>
+  <exec_depend>ros2_llm_manager</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 
+  <exec_depend>nav2_amcl</exec_depend>
+  <exec_depend>slam_toolbox</exec_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>

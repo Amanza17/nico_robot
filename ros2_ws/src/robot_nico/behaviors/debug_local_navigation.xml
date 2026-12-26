@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4">
+  <BehaviorTree ID="DebugLocalNavigation">
+    <Sequence>
+      <Fallback>
+        <Sequence>
+          <GetPlaceCoordinates yaml_file="package://robot_nico/config/places.yaml"
+                               place="cocina"
+                               x="{goal_place_x}"
+                               y="{goal_place_y}"
+                               yaw="{goal_yaw}"
+                               error_msg="{coord_error}"/>
+          <EasyNavNavigateTo x="{goal_place_x}"
+                      y="{goal_place_y}"
+                      yaw="{goal_yaw}"
+                      frame_id="World"
+                      timeout="120.0"
+                      error_msg="{nav_error}"/>
+        </Sequence>
+        <Speak text="Fallo navegando"/>
+      </Fallback>
+      <Speak text="Fin navegacion"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Description of Node Models (used by Groot) -->
+  <TreeNodesModel>
+    <Action ID="GetPlaceCoordinates"
+            editable="true">
+      <input_port name="yaml_file"/>
+      <input_port name="place"/>
+      <input_port name="x"/>
+      <input_port name="y"/>
+      <input_port name="yaw"/>
+      <input_port name="error_msg"/>
+    </Action>
+    <Action ID="EasyNavNavigateTo"
+            editable="true">
+      <input_port name="x"/>
+      <input_port name="y"/>
+      <input_port name="yaw"/>
+      <input_port name="frame_id"/>
+      <input_port name="timeout"/>
+      <input_port name="error_msg"/>
+    </Action>
+    <Action ID="Speak"
+            editable="true">
+      <input_port name="text"/>
+    </Action>
+  </TreeNodesModel>
+
+</root>

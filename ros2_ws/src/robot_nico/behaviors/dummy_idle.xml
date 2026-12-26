@@ -2,28 +2,41 @@
 <root BTCPP_format="4">
   <BehaviorTree ID="Idle">
     <SequenceWithMemory>
-      <Speak text="Hola"/>
+      <!-- El saludo lo pone el orquestador: al arrancar, tras el reposo o si no sabe hacer lo pedido. -->
+      <Fallback>
+        <ScriptCondition code="greeting == ''"/>
+        <!-- La voz puede tardar en arrancar. Sin esto el saludo se perdia. -->
+        <RetryUntilSuccessful num_attempts="60">
+          <Speak text="{greeting}"/>
+        </RetryUntilSuccessful>
+      </Fallback>
       <RetryUntilSuccessful num_attempts="-1">
+
+        <WakewordDetected since_sec="4.0" clear="true" word="{wakeword}" error_msg="{wake_error}"/>
+      </RetryUntilSuccessful>
+
+      <Speak text="Dime"/>
+      <!-- Unos 40 s sin contestar y vuelve a esperar a que lo llamen: el ruido de la calle no es una orden. -->
+      <RetryUntilSuccessful num_attempts="4">
         <Sequence>
           <Listen transcribed_text="{heard}" service_name="/stt_service"
-          timeout="10000"/>
+          timeout="200"/>
           <LogMessage message="{heard}"/>
           <Extract
-            interest="Clasifica la intención del usuario en una sola palabra: guiado,
-              reconocimiento o busqueda. Devuelve exactamente una de esas tres palabras. Usa
-              guiado si el usuario quiere ir a un lugar, que le lleven, acompañen, guíen,
-              navegar hacia un destino o desplazarse a algún sitio. Usa busqueda solo si
-              quiere encontrar/localizar un objeto o persona cercana con la cámara. Usa
-              reconocimiento si quiere describir o explicar el entorno."
+            interest="Extrae conjuntamente la acción, el lugar y el tipo de entorno. Devuelve action como guiado, reconocimiento o busqueda; place en español y sin artículos; environment exactamente in u out"
             text="{heard}"
-            extracted_info="{action}"
+            action="{action}"
+            place="{place}"
+            mode="{mode}"
+            question="{question}"
             service_name="/extract_service"
-            timeout="10000"/>
-         <Speak text="Perfecto, tu acción es "/>
-          <Speak
-          text="{action}"
-          service_name="/tts_service"
-          timeout="5000"/>
+            timeout="60000"/>
+          <!-- Si no esta claro, pregunta y vuelve a escuchar. Nada se mueve sin un si. -->
+          <Fallback>
+            <ScriptCondition code="question == ''"/>
+            <ForceFailure><Speak text="{question}"/></ForceFailure>
+          </Fallback>
+          <!-- Cada modo se anuncia el mismo. -->
         </Sequence>
       </RetryUntilSuccessful>
     </SequenceWithMemory>
@@ -31,6 +44,18 @@
 
   <!-- Description of Node Models (used by Groot) -->
   <TreeNodesModel>
+    <Action ID="Extract"
+            editable="true">
+      <input_port name="interest"/>
+      <input_port name="text"/>
+      <input_port name="service_name"/>
+      <input_port name="timeout"/>
+      <output_port name="extracted_info"/>
+      <output_port name="action"/>
+      <output_port name="place"/>
+      <output_port name="mode"/>
+      <output_port name="question"/>
+    </Action>
     <Action ID="Speak"
             editable="true">
       <input_port name="text"/>

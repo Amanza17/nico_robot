@@ -1,313 +1,57 @@
-# Dummy Robot
+# robot_nico
 
-**Reference example package demonstrating the usage of the `behavior_architecture` framework with YAML-configured mission executor.**
+Paquete principal de Nico: decide qué misión toca, mueve al robot y ayuda en los cruces. La visión general está en el
+[README del repositorio](../../../README.md).
 
-> **Note**: This package serves as a reference implementation for developers who want to use `behavior_architecture` in their own robot projects. It provides a complete, working example of how to structure your package, create orchestrators, define behavior trees, implement custom BT nodes, and configure everything via YAML.
+## Estructura
 
-## Overview
+| Carpeta | Contenido |
+|---|---|
+| `src/`, `include/` | Orquestador (máquina de estados), ejecutable principal y emulador de GPS, en C++ |
+| `scripts/` | Nodos de Python. Los `*_core.py` son la lógica sin ROS, que es la que se prueba |
+| `behaviors/` | Árboles de comportamiento |
+| `config/` | Nav2, localización, cruces, anillo, objetos y lugares |
+| `launch/` | Lanzadores |
+| `tests/` | `test_*.py`: unitarias. `check_*.py`: bancos con ROS y un robot simulado sin físicas |
+| `docs/` | Guías de cada parte |
 
-This package implements a simple two-state behavior system for a robot Nico using the behavior_architecture framework. It showcases the recommended approach: using the generic `mission_executor` with YAML configuration instead of writing custom main() programs.
+## Nodos principales
 
-## Package Structure
+| Nodo | Función |
+|---|---|
+| `robot_nico_main` | Orquestador: espera una petición y lanza el árbol que toca |
+| `motion_gate.py` | Único que publica en `/cmd_vel`: arbitra, frena ante obstáculos y atiende la parada |
+| `pseudo_guided.py` | Convierte el joystick del anillo en objetivos cortos |
+| `navigate_outdoor_route_server.py` | Lleva a Nav2 por una ruta en la calle, mapa a mapa |
+| `crossing_perception.py`, `vehicle_monitor.py`, `crossing_scan.py` | Pasos de cebra, semáforos, coches y barrido a los lados |
+| `crossing_supervisor.py` | Decide cuándo se puede ofrecer cruzar y espera a la persona |
+| `object_detector.py`, `object_*_localizer.py` | Detectan objetos y los sitúan en 3D |
+| `intent_service.py` | Clasifica la petición de voz |
+| `route_announcer.py`, `describe_scene.py` | Avisos de ruta y descripción de la escena |
 
-```
-robot_nico/
-├── behaviors/                  # Behavior tree XML files
-│   ├── dummy_state1.xml       # First state behavior
-│   └── dummy_state2.xml       # Second state behavior
-├── config/                     # YAML configuration
-│   └── dummy_mission.yaml
-├── include/
-│   └── robot_nico/
-│       ├── bt_nodes/                      # Custom BehaviorTree nodes
-│       │   └── log_message_action.hpp
-│       └── robot_nico_orchestrator.hpp   # FSM orchestrator
-├── src/
-│   ├── bt_nodes/
-│   │   ├── bt_plugins.cpp                 # BT plugin registration
-│   │   └── log_message_action.cpp         # Custom BT node
-│   └── robot_nico_orchestrator.cpp       # FSM orchestrator implementation
-├── launch/
-│   └── robot_nico_mission_executor.launch.py
-├── CMakeLists.txt
-└── package.xml
-```
+## Lanzadores
 
-## Dependencies
+| Lanzador | Para qué |
+|---|---|
+| `robot_nico_services` | Voz |
+| `robot_nico_outdoor` | Nico completo en la calle |
+| `go2_isaac_nav2`, `supervised_navigation` | Interior, sin cruces y con cruces |
+| `object_perception` | Detección de objetos |
+| `go2_real` | Robot real, **sin probar** |
 
-- `behavior_architecture`: Provides BaseOrchestrator and BehaviorRunner classes
-- `rclcpp_lifecycle`: ROS 2 lifecycle node management
-- `behaviortree_cpp`: BehaviorTree.CPP library
-- `yaml-cpp`: YAML config parsing
-- `dummy_bt_nodes`: BT node plugins (external) — runtime only
+## Guías
 
-## Getting Started
+- [Anillo, parada y modo pseudo-guiado](docs/supervised_navigation.md)
+- [Cruces](docs/crossing_perception.md)
+- [Buscar un objeto](docs/object_navigation.md)
+- [Localización exterior](docs/outdoor_localization.md) y [mapas de una ruta](docs/outdoor_route_maps.md)
+- [Pausar una ruta](docs/navigation_pause.md)
+- [Robot real](docs/real_robot.md)
+- [Usar comportamientos de otros paquetes](docs/reusable_behaviors.md)
 
-### Clone and Setup Dependencies
-
-```bash
-# Create a workspace
-mkdir -p ~/my_robot_ws/src
-cd ~/my_robot_ws/src
-
-# Clone this package
-git clone <your-repo-url> robot_nico
-
-# Import third-party dependencies
-vcs import < robot_nico/thirdparty.repos
-
-# The behavior_architecture package has its own dependencies
-vcs import < behavior_architecture/thirdparty.repos
-```
-
-## Building
+## Pruebas
 
 ```bash
-cd ~/my_robot_ws
-
-# Install dependencies
-rosdep install --from-paths src --ignore-src -r -y
-
-# Build the workspace
-colcon build --symlink-install
-
-# Source the workspace
-source install/setup.bash
+cd tests
+python3 -m pytest -q
 ```
-
-```bash
-ros2 launch robot_nico robot_nico_mission_executor.launch.py
-```
-
-The system will:
-1. Load the orchestrator library dynamically
-2. Load custom BT node plugins
-3. Create behavior runners from YAML configuration
-4. Execute the FSM: INIT → STATE_1 → STATE_2 → STOPbash
-ros2 run robot_nico robot_nico_main
-```
-
-## Architecture
-
-### Components
-
-1. **RobotNicoOrchestrator**: FSM that manages state transitions
-   - Inherits from `behavior_architecture::BaseOrchestrator`
-   - Implements a simple 4-state FSM: INIT → STATE_1 → STATE_2 → STOP
-   - Registered with factory for dynamic loading
-
-2. **BehaviorRunners**: Execute behavior trees for each state
-   - `state1_runner`: Executes dummy_state1.xml (includes custom LogMessage node)
-   - `state2_runner`: Executes dummy_state2.xml
-   - Created automatically by mission_executor from YAML config
-
-3. **Behavior Trees**: Define robot actions for each state
-   - State 1: Logs custom message, speaks "Hola 1", logs completion
-   - State 2: Speaks "Hola 2"
-
-4. **Custom BT Nodes Plugin**: Example of creating custom BehaviorTree nodes
-   - `LogMessage`: Simple action that logs a message to the console
-   - Built as a separate plugin library (`librobot_nico_bt_nodes.so`)
-   - Loaded dynamically at runtime
-
-5. **YAML Configuration**: Declarative system setup
-   - Specifies orchestrator type and library
-   - Lists BT plugin libraries to load
-   - Defines behaviors with their XML files and control periods
-
-### Execution Flow
-
-```
-INIT → Activate state1_runner
-   Key Implementation Details
-
-### 1. Orchestrator Registration
-
-The orchestrator is registered with the factory for dynamic loading:
-
-```cpp
-// In robot_nico_orchestrator.cpp
-#include "behavior_architecture/orchestrator_factory.hpp"
-
-static behavior_architecture::OrchestratorRegistrar<RobotNicoOrchestrator> 
-  robot_nico_registrar("robot_nico");
-```
-
-### 2. Built as Shared Libraries
-
-Both orchestrator and BT nodes are built as shared libraries:
-
-```cmake
-# Orchestrator library
-add_library(${PROJECT_NAME}_orchestrator SHARED
-  src/robot_nico_orchestrator.cpp
-)
-
-# BT nodes plugin library
-add_library(${PROJECT_NAME}_bt_nodes SHARED
-  src/bt_nodes/bt_plugins.cpp
-  src/bt_nodes/log_message_action.cpp
-)
-
-# Critical: Required for BT plugin export
-target_compile_definitions(${PROJECT_NAME}_bt_nodes PRIVATE BT_PLUGIN_EXPORT)
-```
-
-### 3. BT Plugin Registration
-
-Custom nodes are registered in a separate file:
-
-```cpp
-// src/bt_nodes/bt_plugins.cpp
-#include "behaviortree_cpp/bt_factory.h"
-#include "robot_nico/bt_nodes/log_message_action.hpp"
-
-BT_REGISTER_NODES(factory)
-{
-  factory.registerNodeType<robot_nico::bt_nodes::LogMessageAction>("LogMessage");
-}
-```
-
-### 4. YAML Configuration
-
-Everything is configured declaratively in `config/dummy_mission.yaml`:
-
-```yaml
-node_name: "robot_nico_bt_node"
-orchestrator_type: "robot_nico"  # Matches registration name
-package_name: "robot_nico"
-
-# Load orchestrator library first
-orchestrator_libraries:
-  - "librobot_nico_orchestrator.so"
-
-# Load BT plugin libraries
-plugin_libraries:
-  - "libsocial_bt_nodes_plugin.so"
-  - "librobot_nico_bt_nodes.so"
-
-# Define behaviors
-behaviors:
-  - name: "state1_runner"
-    behavior_file: "behaviors/dummy_state1.xml"
-    control_period_ms: 50
-  - name: "state2_runner"
-    behavior_file: "behaviors/dummy_state2.xml"
-    control_period_ms: 50
-```
-
-### 5. Launch File
-
-Simple launch file that uses the generic mission_executor:
-
-```python
-# launch/robot_nico_mission_executor.launch.py
-from launch import LaunchDescription
-from launch.substitutions import PathJoinSubstitution
-from launch_ros.actions import Node
-from launch_ros.substitutions import FindPackageShare
-
-def generate_launch_description():
-    config_file = PathJoinSubstitution([
-        FindPackageShare('robot_nico'),
-        'config',
-        'dummy_mission.yaml'
-    ])
-    
-    return LaunchDescription([
-        Node(
-            package='behavior_architecture',
-            executable='mission_executor',  # Generic executable
-            output='screen',
-            emulate_tty=True,
-            arguments=[config_file]
-        )
-    ])
-```
-
-## Customization
-
-### Adding New States
-
-1. Create new behavior tree XML file in `behaviors/`
-2. Add new state to `RobotNicoOrchestrator::State` enum
-3. Update `control_cycle()` with new state logic
-4. Update `go_to_state()` to handle new state activation
-5. Add behavior to YAML config
-
-### Creating Custom BT Nodes
-
-Follow this example structure
-
-## Customization
-
-### Creating Custom BT Nodes
-
-The package includes an example of creating custom BehaviorTree nodes in the `bt_nodes` folder:
-
-1. **Define the node class** (see [log_message_action.hpp](include/robot_nico/bt_nodes/log_message_action.hpp))
-   ```cpp
-   namespace robot_nico {
-   namespace bt_nodes {
-   
-   class LogMessageAction : public BT::SyncActionNode {
-     static BT::PortsList providedPorts();
-     BT::NodeStatus tick() override;
-   };
-   
-   }  // namespace bt_nodes
-   }  // namespace robot_nico
-   ```
-
-2. **Implement the node** (see [log_message_action.cpp](src/bt_nodes/log_message_action.cpp))
-   ```cpp
-   BT::NodeStatus LogMessageAction::tick() {
-     auto message = getInput<std::string>("message");
-     RCLCPP_INFO(node_->get_logger(), "LogMessageAction: %s", message.value().c_str());
-     return BT::NodeStatus::SUCCESS;
-   }
-   ```
-
-3. **Register the node** in main.cpp using a lambda:
-   ```cpp
-   auto register_custom_nodes = [](BT::BehaviorTreeFactory& factory) {
-     factory.registerNodeType<robot_nico::bt_nodes::LogMessageAction>("LogMessage");
-   };
-   
-   auto runner = std::make_shared<behavior_architecture::BehaviorRunner>(
-     blackboard, "runner_name", "path.xml", plugins, 
-     "package_name", 50, register_custom_nodes
-   );
-   ```
-
-4. **Use in XML** behavior tree files:
-   ```xml
-   <LogMessage message="Your custom message here"/>
-   ```
-
-### Adding New States
-
-1. Create new behavior tree XML file in `behaviors/`
-2. Add new state to `RobotNicoOrchestrator::State` enum
-3. Update `control_cycle()` with new state logic
-4. Update `go_to_state()` to handle new state activation
-
-### Modifying Behaviors
-
-Edit the XML files in `behaviors/` to change robot actions. You can use any BehaviorTree nodes provided by `social_bt_nodes`.
-
-### Adjusting Control Cycle Period
-
-Modify the last parameter when creating BehaviorRunner instances in `robot_nico_main.cpp`:
-
-```cpp
-auto state1_runner = std::make_shared<behavior_architecture::BehaviorRunner>(
-  blackboard, "state1_runner", "behaviors/dummy_state1.xml", 
-  plugins, "robot_nico",
-  100  // Control cycle period in milliseconds
-);
-```
-
-## License
-
-Apache-2.0

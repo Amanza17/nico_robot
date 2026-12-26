@@ -1,0 +1,70 @@
+# Simulation test. All three nodes use the same clock and ENU headings.
+outdoor_ekf_local:
+  ros__parameters:
+    frequency: 30.0
+    sensor_timeout: 0.5
+    two_d_mode: true
+    publish_tf: true
+    print_diagnostics: true
+    map_frame: outdoor_map
+    odom_frame: outdoor_odom
+    base_link_frame: outdoor_base
+    world_frame: outdoor_odom
+    odom0: /outdoor/input/odom
+    # x y z | roll pitch yaw | vx vy vz | vroll vpitch vyaw | ax ay az
+    odom0_config: [false, false, false, false, false, false,
+                   true, true, false, false, false, true, false, false, false]  # vyaw: Nav2 ramps its turns from it
+    odom0_queue_size: 20
+    odom0_differential: false
+    odom0_relative: false
+    imu0: /outdoor/input/imu
+    imu0_config: [false, false, false, false, false, true,
+                  false, false, false, false, false, false, false, false, false]
+    imu0_queue_size: 20
+    imu0_differential: false
+    imu0_relative: false
+
+outdoor_ekf_global:
+  ros__parameters:
+    frequency: 30.0
+    sensor_timeout: 0.5
+    two_d_mode: true
+    publish_tf: true
+    print_diagnostics: true
+    map_frame: outdoor_map
+    odom_frame: outdoor_odom
+    base_link_frame: outdoor_base
+    world_frame: outdoor_map
+    odom0: /outdoor/input/odom
+    odom0_config: [false, false, false, false, false, false,
+                   true, true, false, false, false, true, false, false, false]  # vyaw: Nav2 ramps its turns from it
+    odom0_queue_size: 20
+    odom0_differential: false
+    odom0_relative: false
+    odom1: /outdoor/odometry/gps
+    odom1_config: [true, true, false, false, false, false,
+                   false, false, false, false, false, false, false, false, false]
+    odom1_queue_size: 20
+    odom1_differential: false
+    odom1_relative: false
+    imu0: /outdoor/input/imu
+    imu0_config: [false, false, false, false, false, true,
+                  false, false, false, false, false, false, false, false, false]
+    imu0_queue_size: 20
+    imu0_differential: false
+    imu0_relative: false
+
+outdoor_navsat:
+  ros__parameters:
+    frequency: 20.0
+    delay: 2.0
+    magnetic_declination_radians: 0.0
+    yaw_offset: 0.0
+    zero_altitude: true
+    # The IMU message and the filter are not ready at the same instant: taking the heading from both turned the
+    # map by a random angle (up to 99 degrees) at start-up. The filter alone already faces true north.
+    use_odometry_yaw: true
+    wait_for_datum: false
+    publish_filtered_gps: true
+    broadcast_utm_transform: true
+    broadcast_utm_transform_as_parent_frame: true

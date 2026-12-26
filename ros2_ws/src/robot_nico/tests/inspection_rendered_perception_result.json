@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "views_processed": 12,
+  "camera_height_range": [
+    0.4138180911540985,
+    0.42460185289382935
+  ],
+  "geometry": {
+    "frame": "World",
+    "camera_position": [
+      0.25947335362434387,
+      0.00033471614005975425,
+      0.4138180911540985
+    ],
+    "horizontal_fov_rad": 2.8571972881030177,
+    "vertical_fov_rad": 2.764360272890169,
+    "light_bearings": []
+  },
+  "detector_accuracy_validated": false,
+  "scene": "Isaac Go2 with coloured landmarks, no traffic signal ground truth"
+}

@@ -30,6 +30,21 @@ RobotNicoOrchestrator::RobotNicoOrchestrator(BT::Blackboard::Ptr blackboard)
   state_(State::INIT)
 {
   RCLCPP_INFO(get_logger(), "RobotNicoOrchestrator created");
+  control_ = create_publisher<std_msgs::msg::String>("/nico/control", 10);
+  mode_ = create_publisher<std_msgs::msg::String>("/nico/modo", rclcpp::QoS(1).transient_local());
+  const auto object_frame = declare_parameter<std::string>("object_navigation_frame", "World");
+  const auto object_base = declare_parameter<std::string>("object_base_frame", "base");
+  const auto city = declare_parameter<std::string>("outdoor_city", "Fuenlabrada");
+  std::string configured;
+  if (!blackboard_->get("outdoor_city", configured)) {
+    blackboard_->set("outdoor_city", city);
+  }
+  if (!blackboard_->get("object_navigation_frame", configured)) {
+    blackboard_->set("object_navigation_frame", object_frame);
+  }
+  if (!blackboard_->get("object_base_frame", configured)) {
+    blackboard_->set("object_base_frame", object_base);
+  }
 }
 
 rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
@@ -55,6 +70,7 @@ RobotNicoOrchestrator::on_configure(const rclcpp_lifecycle::State & state)
         {"recognise_runner", "behaviors/dummy_recognise.xml", "robot_nico", 50},
         {"search_runner", "behaviors/dummy_search.xml", "robot_nico", 50},
         {"cross_runner", "behaviors/dummy_cross.xml", "robot_nico", 50},
+        {"debug_local_nav_runner", "behaviors/debug_local_navigation.xml", "robot_nico", 50},
       };
     } else {
       std::ignore = blackboard_->get("package_name", pkg_name);
@@ -91,12 +107,25 @@ void RobotNicoOrchestrator::control_cycle()
 
             if (action == "guiado") {
               go_to_state(static_cast<int>(State::GUIDE));
-            } else if (action == "reconocimiento") {
+            } else if (action == "pseudo_guiado") {
+              // The person drives with the ring; motion_gate keeps the obstacles away.
+              std_msgs::msg::String order;
+              order.data = "guided";
+              control_->publish(order);
+              go_to_state(static_cast<int>(State::INIT));
+            } else if (action == "reposo") {
+              greeting_ = "Vale, me quedo en reposo. Llámame cuando me necesites.";
+              go_to_state(static_cast<int>(State::INIT));
+            } else if (action == "reconocimiento" || action == "deteccion") {
               go_to_state(static_cast<int>(State::RECOGNISE));
             } else if (action == "busqueda") {
               go_to_state(static_cast<int>(State::SEARCH));
+            } else if (action == "debug_local_nav" || action == "debug local nav") {
+              go_to_state(static_cast<int>(State::DEBUG_LOCAL_NAV));
             } else {
               RCLCPP_WARN(get_logger(), "Unknown action: %s", action.c_str());
+              greeting_ = "Eso no sé hacerlo. Puedo llevarte a un sitio, buscar un objeto, "
+                "contarte lo que veo o dejar que me dirijas tú.";
               go_to_state(static_cast<int>(State::IDLE));
             }
           } else {
@@ -105,7 +134,8 @@ void RobotNicoOrchestrator::control_cycle()
           }
 
         } else {
-          RCLCPP_WARN(get_logger(), "State 1 failed, retrying...");
+          RCLCPP_INFO(get_logger(), "Nothing understood: waiting to be called again");
+          greeting_ = "Si me necesitas, llámame.";
           go_to_state(static_cast<int>(State::IDLE));
         }
       }
@@ -116,10 +146,11 @@ void RobotNicoOrchestrator::control_cycle()
         RCLCPP_INFO(get_logger(), "State 2 behavior finished with status: %s", 
           last_status_.c_str());
         if (last_status_ == "SUCCESS") {
-          go_to_state(static_cast<int>(State::STOP));
+          go_to_state(static_cast<int>(State::INIT));
         } else {
-          RCLCPP_WARN(get_logger(), "State 2 failed, retrying...");
-          go_to_state(static_cast<int>(State::GUIDE));
+          // Repeating it forever would trap a person who cancelled or an impossible request.
+          RCLCPP_WARN(get_logger(), "Behavior failed, returning to idle");
+          go_to_state(static_cast<int>(State::INIT));
         }
       }
       break;
@@ -128,10 +159,11 @@ void RobotNicoOrchestrator::control_cycle()
         RCLCPP_INFO(get_logger(), "State 2 behavior finished with status: %s", 
           last_status_.c_str());
         if (last_status_ == "SUCCESS") {
-          go_to_state(static_cast<int>(State::STOP));
+          go_to_state(static_cast<int>(State::INIT));
         } else {
-          RCLCPP_WARN(get_logger(), "State 2 failed, retrying...");
-          go_to_state(static_cast<int>(State::CROSS));
+          // Repeating it forever would trap a person who cancelled or an impossible request.
+          RCLCPP_WARN(get_logger(), "Behavior failed, returning to idle");
+          go_to_state(static_cast<int>(State::INIT));
         }
       }
       break;
@@ -141,10 +173,11 @@ void RobotNicoOrchestrator::control_cycle()
         RCLCPP_INFO(get_logger(), "State 2 behavior finished with status: %s", 
           last_status_.c_str());
         if (last_status_ == "SUCCESS") {
-          go_to_state(static_cast<int>(State::STOP));
+          go_to_state(static_cast<int>(State::INIT));
         } else {
-          RCLCPP_WARN(get_logger(), "State 2 failed, retrying...");
-          go_to_state(static_cast<int>(State::RECOGNISE));
+          // Repeating it forever would trap a person who cancelled or an impossible request.
+          RCLCPP_WARN(get_logger(), "Behavior failed, returning to idle");
+          go_to_state(static_cast<int>(State::INIT));
         }
       }
       break;
@@ -153,17 +186,40 @@ void RobotNicoOrchestrator::control_cycle()
         RCLCPP_INFO(get_logger(), "State 2 behavior finished with status: %s", 
           last_status_.c_str());
         if (last_status_ == "SUCCESS") {
-          go_to_state(static_cast<int>(State::STOP));
+          go_to_state(static_cast<int>(State::INIT));
         } else {
-          RCLCPP_WARN(get_logger(), "State 2 failed, retrying...");
-          go_to_state(static_cast<int>(State::SEARCH));
+          // Repeating it forever would trap a person who cancelled or an impossible request.
+          RCLCPP_WARN(get_logger(), "Behavior failed, returning to idle");
+          go_to_state(static_cast<int>(State::INIT));
         }
+      }
+      break;
+    case State::DEBUG_LOCAL_NAV:
+      if (check_behavior_finished()) {
+        RCLCPP_INFO(get_logger(), "Debug local nav behavior finished with status: %s",
+          last_status_.c_str());
+        go_to_state(static_cast<int>(State::INIT));
       }
       break;
     case State::STOP:
       RCLCPP_INFO_ONCE(get_logger(), "State: STOP - All behaviors completed");
       break;
   }
+}
+
+void RobotNicoOrchestrator::publish_mode(const std::string & mode)
+{
+  std_msgs::msg::String message;
+  message.data = mode;
+  mode_->publish(message);
+}
+
+void RobotNicoOrchestrator::take_over()
+{
+  // After the pseudo-guided mode the ring still had the control and the trip never began.
+  std_msgs::msg::String order;
+  order.data = "mission";
+  control_->publish(order);
 }
 
 void RobotNicoOrchestrator::go_to_state(int state)
@@ -179,12 +235,17 @@ void RobotNicoOrchestrator::go_to_state(int state)
     case State::IDLE:
       RCLCPP_INFO(get_logger(), "Transitioning to IDLE");
       deactivate_all_runners();
-      activate_runner("idle_runner");
+      blackboard_->set("greeting", greeting_);
+      greeting_.clear();
+      publish_mode("escuchando");
+      activate_runner("idle_runner"); //TODO cambiar por idle runner, esto eso solo de debug
       break;
 
     case State::GUIDE:
       RCLCPP_INFO(get_logger(), "Transitioning to GUIDE");
       deactivate_all_runners();
+      publish_mode("guiado");
+      take_over();
       activate_runner("guide_runner");
       break;
     case State::CROSS:
@@ -196,13 +257,22 @@ void RobotNicoOrchestrator::go_to_state(int state)
     case State::RECOGNISE:
       RCLCPP_INFO(get_logger(), "Transitioning to RECOGNISE");
       deactivate_all_runners();
+      publish_mode("deteccion");
       activate_runner("recognise_runner");
       break;
 
     case State::SEARCH:
       RCLCPP_INFO(get_logger(), "Transitioning to SEARCH");
       deactivate_all_runners();
+      publish_mode("busqueda");
+      take_over();
       activate_runner("search_runner");
+      break;
+
+    case State::DEBUG_LOCAL_NAV:
+      RCLCPP_INFO(get_logger(), "Transitioning to DEBUG_LOCAL_NAV");
+      deactivate_all_runners();
+      activate_runner("debug_local_nav_runner");
       break;
 
     case State::STOP:

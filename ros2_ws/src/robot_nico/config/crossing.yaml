@@ -1,0 +1,8 @@
+# Cruces y semáforos. Se lee al arrancar Nico: tras cambiarlo, reinícialo. No hace falta compilar.
+crossing_supervisor:
+  ros__parameters:
+    # true: con semáforo, solo cruza si ha visto empezar el verde (visto en rojo hace 8 s como mucho).
+    #       Más seguro, pero si llega con el verde ya puesto espera al siguiente. AVISO (26-12-2026): si desde su
+    #       sitio no se lee el rojo, no cruza nunca. Pasó en Gazebo, en Dolores Ibárruri.
+    # false: también cruza con un verde ya empezado, si no parpadea. Puede acabarse a mitad del cruce.
+    require_fresh_green: false

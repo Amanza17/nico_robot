@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modo paso de cebra. CrosswalkInterrupt entra aquí en cuanto se detecta un cruce y sale al llegar al otro lado:
+
+       <CrosswalkInterrupt>
+         <NavigateOutdoorRoute .../>
+         <SubTree ID="CrosswalkMode" _autoremap="true"/>
+       </CrosswalkInterrupt>
+
+     ReadCrossing trae las medidas y cada fila las compara. Si una no se cumple, StayAtKerb deja a Nico en la acera y
+     dice el motivo; las filas de abajo se interrumpen, también la oferta de cruzar. Se repite todo diez veces por
+     segundo. Aparte, crossing_supervisor.py veta el cruce con rojo, parpadeo o un coche, diga lo que diga el árbol. -->
+<root BTCPP_format="4">
+  <BehaviorTree ID="CrosswalkMode">
+    <Sequence>
+      <LookBothWays/>
+      <ReactiveSequence name="Comparaciones">
+        <ReadCrossing sensors="{sensors}" light="{light}" blinking="{blinking}" green_new="{green_new}"
+                      green_for="{green_for}" green_rule="{green_rule}" traffic="{traffic}"
+                      clear_for="{clear_for}" yielding="{yielding}" view_deg="{view_deg}"
+                      sight_m="{sight_m}" needed_m="{needed_m}"/>
+        <ReactiveFallback name="Sensores al día">
+          <ScriptCondition code="sensors == 1"/>
+          <StayAtKerb reason="perception_lost"/>
+        </ReactiveFallback>
+        <WhileDoElse name="¿Hay semáforo?">
+          <ScriptCondition code="light != 'none'"/>
+          <SubTree ID="WithTrafficLight" _autoremap="true"/>
+          <SubTree ID="WithoutTrafficLight" _autoremap="true"/>
+        </WhileDoElse>
+        <ReactiveFallback name="Ningún coche en el paso ni acercándose">
+          <ScriptCondition code="traffic == ''"/>
+          <StayAtKerb reason="{traffic}"/>
+        </ReactiveFallback>
+        <ReactiveFallback name="Despejado durante 3 s">
+          <ScriptCondition code="clear_for >= 3.0"/>
+          <StayAtKerb reason="watching_traffic"/>
+        </ReactiveFallback>
+        <ReactiveFallback name="Ve bien los dos lados">
+          <ScriptCondition code="view_deg >= 55.0"/>
+          <StayAtKerb reason="narrow_view"/>
+        </ReactiveFallback>
+        <OfferToCross/>
+      </ReactiveSequence>
+      <CrossTheRoad/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="WithTrafficLight">
+    <ReactiveSequence>
+      <ReactiveFallback name="No está rojo">
+        <ScriptCondition code="light != 'red'"/>
+        <StayAtKerb reason="red_light"/>
+      </ReactiveFallback>
+      <ReactiveFallback name="Sin luces contradictorias">
+        <ScriptCondition code="light != 'conflict'"/>
+        <StayAtKerb reason="signal_conflict"/>
+      </ReactiveFallback>
+      <ReactiveFallback name="No parpadea">
+        <ScriptCondition code="blinking == 0"/>
+        <StayAtKerb reason="green_blinking"/>
+      </ReactiveFallback>
+      <ReactiveFallback name="Está verde">
+        <ScriptCondition code="light == 'green'"/>
+        <StayAtKerb reason="signal_unreadable"/>
+      </ReactiveFallback>
+      <ReactiveFallback name="Acaba de cambiar, o lleva 3 s fijo">
+        <ScriptCondition code="green_new == 1 || green_for >= 3.0"/>
+        <StayAtKerb reason="checking_green"/>
+      </ReactiveFallback>
+      <!-- Vacío salvo con learn_green o require_fresh_green en el supervisor. -->
+      <ReactiveFallback name="Regla prudente del verde">
+        <ScriptCondition code="green_rule == ''"/>
+        <StayAtKerb reason="{green_rule}"/>
+      </ReactiveFallback>
+    </ReactiveSequence>
+  </BehaviorTree>
+
+  <!-- Sin semáforo, no ver coches solo vale si se verían a tiempo o si uno ha parado para dejar pasar. -->
+  <BehaviorTree ID="WithoutTrafficLight">
+    <ReactiveFallback>
+      <ScriptCondition name="Un coche ha frenado y cede" code="yielding == 1"/>
+      <ScriptCondition name="Ve lo bastante lejos" code="sight_m >= needed_m"/>
+      <StayAtKerb reason="short_sight"/>
+    </ReactiveFallback>
+  </BehaviorTree>
+
+  <TreeNodesModel>
+    <Control ID="CrosswalkInterrupt" editable="true"/>
+    <Action ID="ReadCrossing" editable="true">
+      <output_port name="sensors"/>
+      <output_port name="light"/>
+      <output_port name="blinking"/>
+      <output_port name="green_new"/>
+      <output_port name="green_for"/>
+      <output_port name="green_rule"/>
+      <output_port name="traffic"/>
+      <output_port name="clear_for"/>
+      <output_port name="yielding"/>
+      <output_port name="view_deg"/>
+      <output_port name="sight_m"/>
+      <output_port name="needed_m"/>
+    </Action>
+    <Action ID="LookBothWays" editable="true"/>
+    <Action ID="StayAtKerb" editable="true">
+      <input_port name="reason"/>
+    </Action>
+    <Action ID="OfferToCross" editable="true"/>
+    <Action ID="CrossTheRoad" editable="true"/>
+  </TreeNodesModel>
+</root>

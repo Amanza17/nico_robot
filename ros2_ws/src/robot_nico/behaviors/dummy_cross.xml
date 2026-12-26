@@ -2,6 +2,7 @@
   <BehaviorTree ID="Cross">
     <Sequence>
       <LogMessage message="Starting State 1 - Custom Action Example"/>
+      
       <Speak text="Hola, vamos a cruzar"/>
       <LogMessage message="State 1 completed successfully"/>
     </Sequence>

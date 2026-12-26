@@ -16,6 +16,7 @@
 #define DUMMY_ROBOT__DUMMY_ROBOT_ORCHESTRATOR_HPP_
 
 #include "behavior_architecture/base_orchestrator.hpp"
+#include "std_msgs/msg/string.hpp"
 
 namespace robot_nico
 {
@@ -60,10 +61,20 @@ private:
     CROSS,
     RECOGNISE,
     SEARCH,
+    DEBUG_LOCAL_NAV,
     STOP
   };
 
+  /// Tell everybody (panels, tests) which mode is running: /nico/modo.
+  void publish_mode(const std::string & mode);
+
+  /// Take the control back from the ring: the robot moves by itself in this mode.
+  void take_over();
+
   State state_;
+  /// What to say before listening again; empty after a mode that already said goodbye.
+  std::string greeting_{"Hola, soy Nico. Cuando me necesites, di: oye, Nico."};
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr control_, mode_;
 };
 
 }  // namespace robot_nico

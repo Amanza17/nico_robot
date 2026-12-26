@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "model": "YOLO-World v2, frozen bench/door/chair prompts",
+  "matched_benches": [
+    {
+      "image": "000000000109",
+      "confidence": 0.6821602582931519,
+      "iou": 0.6978426247190016
+    },
+    {
+      "image": "000000000109",
+      "confidence": 0.6288489103317261,
+      "iou": 0.6178910443557029
+    },
+    {
+      "image": "000000000510",
+      "confidence": 0.8403421640396118,
+      "iou": 0.9351615780021092
+    }
+  ],
+  "door_accuracy_validated": false
+}

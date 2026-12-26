@@ -1,9 +1,146 @@
-<root BTCPP_format="4">
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4" main_tree_to_execute="Guide">
+  <include path="find_object.xml"/>
+  <include path="crosswalk_mode.xml"/>
   <BehaviorTree ID="Guide">
+    <CancelGuard>
     <Sequence>
       <LogMessage message="Starting State 1 - Custom Action Example"/>
-      <Speak text="Hola, te voy  guíar"/>
       <LogMessage message="State 1 completed successfully"/>
+      <!-- Si el extractor no indica el entorno, interior: no exige GPS ni mapas. -->
+      <!-- {place} y {mode} vienen de la escucha (dummy_idle.xml). -->
+      <Script code="sentence := 'Vale. Destino: ' + place + '.'"/>
+      <Speak text="{sentence}"/>
+      <Fallback>
+        <IfThenElse>
+          <!-- Un objeto se busca con la camara; nunca se geocodifica como si fuera una calle. -->
+          <ResolveObject object="{place}" yaml_file="package://robot_nico/config/objects.yaml"
+                         label="{object_label}"/>
+          <SubTree ID="GuideToObject" _autoremap="true"/>
+          <IfThenElse>
+            <ScriptCondition code="mode == 'out'"/>
+            <SubTree ID="GuideOutdoor" _autoremap="true"/>
+            <SubTree ID="GuideIndoor" _autoremap="true"/>
+          </IfThenElse>
+        </IfThenElse>
+        <Speak text="Lo siento, no he podido llevarte."/>
+      </Fallback>
+    </Sequence>
+    </CancelGuard>
+  </BehaviorTree>
+
+  <BehaviorTree ID="GuideIndoor">
+    <Sequence>
+      <GetPlaceCoordinates yaml_file="package://robot_nico/config/places.yaml"
+                           place="{place}"
+                           x="{goal_place_x}"
+                           y="{goal_place_y}"
+                           yaw="{goal_yaw}"
+                           error_msg="{coord_error}"/>
+      <NavigateTo x="{goal_place_x}"
+                  y="{goal_place_y}"
+                  yaw="{goal_yaw}"
+                  frame_id="World"
+                  timeout="120.0"
+                  error_msg="{nav_error}"/>
+      <Speak text="Hemos llegado."/>
     </Sequence>
   </BehaviorTree>
+
+  <!-- Direccion -> ruta peatonal -> mapas -> navegacion por tramos. Al detectar un
+       cruce, CrosswalkInterrupt pasa de la navegacion al modo paso de cebra y luego la ruta sigue donde estaba. -->
+  <BehaviorTree ID="GuideOutdoor">
+    <Sequence>
+      <GetWorldCoordinates place="{place}"
+                           city="{outdoor_city}"
+                           lat="{goal_x}"
+                           lon="{goal_y}"
+                           full_name="{full_name}"
+                           error_msg="{coord_error}"/>
+      <Script code="sentence := 'He encontrado: ' + full_name + '.'"/>
+      <Speak text="{sentence}"/>
+      <GetRoute lat="{goal_x}"
+                lon="{goal_y}"
+                coords="{coords}"
+                error_msg="{coord_error}"/>
+      <Speak text="Tengo la ruta. Preparo el primer mapa y salimos."/>
+      <CrosswalkInterrupt>
+        <NavigateOutdoorRoute route="{coords}"
+                              action_name="/navigate_outdoor_route"
+                              server_timeout="5.0"
+                              timeout="14400.0"
+                              error_msg="{outdoor_error}"/>
+        <SubTree ID="CrosswalkMode" _autoremap="true"/>
+      </CrosswalkInterrupt>
+      <Speak text="Hemos llegado."/>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Description of Node Models (used by Groot) -->
+  <TreeNodesModel>
+    <Control ID="CrosswalkInterrupt"
+             editable="true"/>
+    <Action ID="NavigateOutdoorRoute"
+            editable="true">
+      <input_port name="route"/>
+      <input_port name="action_name"/>
+      <input_port name="server_timeout"/>
+      <input_port name="timeout"/>
+      <output_port name="error_msg"/>
+    </Action>
+    <Action ID="Extract"
+            editable="true">
+      <input_port name="interest"/>
+      <input_port name="text"/>
+      <input_port name="service_name"/>
+      <input_port name="timeout"/>
+      <output_port name="extracted_info"/>
+      <output_port name="action"/>
+      <output_port name="place"/>
+      <output_port name="mode"/>
+    </Action>
+    <Action ID="GetPlaceCoordinates"
+            editable="true">
+      <input_port name="yaml_file"/>
+      <input_port name="place"/>
+      <input_port name="x"/>
+      <input_port name="y"/>
+      <input_port name="yaw"/>
+      <input_port name="error_msg"/>
+    </Action>
+    <Action ID="GetRoute"
+            editable="true">
+      <input_port name="lat"/>
+      <input_port name="lon"/>
+      <input_port name="coords"/>
+      <input_port name="error_msg"/>
+    </Action>
+    <Action ID="GetWorldCoordinates"
+            editable="true">
+      <input_port name="place"/>
+      <input_port name="city"/>
+      <input_port name="lat"/>
+      <input_port name="lon"/>
+      <input_port name="full_name"/>
+      <input_port name="error_msg"/>
+    </Action>
+    <Action ID="LogMessage"
+            editable="true">
+      <input_port name="message"/>
+    </Action>
+    <Action ID="NavigateTo"
+            editable="true">
+      <input_port name="x"/>
+      <input_port name="y"/>
+      <input_port name="yaw"/>
+      <input_port name="frame_id"/>
+      <input_port name="timeout"/>
+      <input_port name="error_msg"/>
+    </Action>
+    <Action ID="Speak"
+            editable="true">
+      <input_port name="text"/>
+    </Action>
+  </TreeNodesModel>
+
 </root>

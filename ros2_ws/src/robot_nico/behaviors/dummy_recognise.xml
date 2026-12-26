@@ -2,13 +2,14 @@
 <root BTCPP_format="4">
   <BehaviorTree ID="Recognise">
     <Sequence>
-      <AnalyzeImage prompt="Describe que hay delante, identifica obstaculos o personas cercanas, y menciona si parece haber una direccion segura para avanzar. Si es un objeto en concreto dime como llegar a él. Responde en espanol de forma breve y practica."
-                    result="{seen}"
-                    service_name="/analyze_image_service"
-                    timeout="20000"/>
-      <LogMessage message="Iniciando reconocimiento"/>
-      <Speak text="Voy a ver que hay por aquí. Dame un segundo."/>
-      <Speak text="Te cuento lo que veo:"/>
+      <Speak text="Voy a ver qué hay por aquí. Dame un segundo."/>
+      <Fallback>
+        <AnalyzeImage prompt="La persona ha preguntado: {heard}. Dile qué hay delante: objetos, personas y obstáculos cercanos. Si pregunta por algo concreto, di si se ve y hacia qué lado."
+                      result="{seen}"
+                      service_name="/analyze_image_service"
+                      timeout="20000"/>
+        <ForceFailure><Speak text="Lo siento, ahora mismo no puedo describir lo que veo."/></ForceFailure>
+      </Fallback>
       <Speak text="{seen}"/>
     </Sequence>
   </BehaviorTree>

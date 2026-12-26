@@ -47,3 +47,7 @@ behaviors:
   - name: "search_runner"
     behavior_file: "behaviors/dummy_search.xml"
     control_period_ms: 50
+
+  - name: "debug_local_nav_runner"
+    behavior_file: "behaviors/debug_local_navigation.xml"
+    control_period_ms: 50

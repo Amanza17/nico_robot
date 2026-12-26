@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4" main_tree_to_execute="DebugObject">
+  <include path="find_object.xml"/>
+  <BehaviorTree ID="DebugObject">
+    <CancelGuard>
+      <Sequence>
+        <ResolveObject object="{target_object}" yaml_file="package://robot_nico/config/objects.yaml"
+                       label="{object_label}"/>
+        <SubTree ID="GuideToObject" _autoremap="true"/>
+      </Sequence>
+    </CancelGuard>
+  </BehaviorTree>
+</root>

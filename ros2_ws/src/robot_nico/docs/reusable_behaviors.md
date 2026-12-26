@@ -12,7 +12,7 @@ The `dummy_mission_with_follow.yaml` config demonstrates:
 
 ## Configuration
 
-See [config/dummy_mission_with_follow.yaml](config/dummy_mission_with_follow.yaml):
+See [config/dummy_mission_with_follow.yaml](../config/dummy_mission_with_follow.yaml):
 
 ```yaml
 # Global package for robot_nico's own behaviors
@@ -93,6 +93,6 @@ case State::FOLLOW:
 
 ## See Also
 
-- [behavior_architecture behaviors catalogue](../../behavior_architecture/behaviors/README.md)
-- [Using Reusable Behaviors Guide](../../behavior_architecture/docs/USING_REUSABLE_BEHAVIORS.md)
-- [behavior_architecture README](../../behavior_architecture/README.md)
+- [behavior_architecture behaviors catalogue](https://github.com/geriabot/behavior_architecture/blob/8f64f507ea97135a7c96e858ad1c1fa22844a569/behaviors/README.md)
+- [Using Reusable Behaviors Guide](https://github.com/geriabot/behavior_architecture/blob/8f64f507ea97135a7c96e858ad1c1fa22844a569/docs/USING_REUSABLE_BEHAVIORS.md)
+- [behavior_architecture README](https://github.com/geriabot/behavior_architecture/blob/8f64f507ea97135a7c96e858ad1c1fa22844a569/README.md)

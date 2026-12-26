@@ -21,12 +21,13 @@
 
 int main(int argc, char * argv[])
 {
-  rclcpp::init(argc, argv);
+  // Without the ROS ones: a launch file with parameters puts '--ros-args' where the mission file goes.
+  const auto arguments = rclcpp::init_and_remove_ros_arguments(argc, argv);
 
   // Accept an optional config file argument; default to the installed dummy_mission.yaml
   std::string config_file;
-  if (argc >= 2) {
-    config_file = argv[1];
+  if (arguments.size() >= 2) {
+    config_file = arguments[1];
   } else {
     config_file = ament_index_cpp::get_package_share_directory("robot_nico") +
       "/config/dummy_mission.yaml";

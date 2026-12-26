@@ -1,0 +1,19 @@
+cocina:
+  x: 6.48
+  y: -2.74
+  yaw: 1.57
+
+kitchen:
+  x: 6.48
+  y: -2.74
+  yaw: 1.57
+
+salon:
+  x: 1.14
+  y: -0.36
+  yaw: 0.0
+
+dormitorio:
+  x: -4.34
+  y: 0.9
+  yaw: 0.0
